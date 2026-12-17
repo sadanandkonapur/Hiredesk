@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# testing
+coverage/
+playwright-report/
+test-results/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# env files: only .env.example is committed
+.env
+.env*.local
+.env.development
+.env.production
+.env.test
+
+# editor / local agent state
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.cursor/*
+!.cursor/rules/
+
+# typescript
+*.tsbuildinfo

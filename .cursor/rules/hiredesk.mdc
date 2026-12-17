@@ -1,0 +1,63 @@
+---
+description: HireDesk project invariants. Read before any change in this repository.
+alwaysApply: true
+---
+
+# HireDesk invariants
+
+## Phase discipline
+- Work only on the phase the user has approved. Current approved phase is recorded in `docs/DEVELOPMENT_LOG.md`.
+- Do not start the next phase. Do not treat silence or "looks good" as approval.
+- The only approval that starts a phase is: `APPROVE PHASE [NUMBER] — START NEXT PHASE`.
+- Finish each phase with: implement, test, fix, verify, document, report, then wait.
+- Never mark unfinished work as complete. List known issues and limitations honestly.
+
+## Product truth
+- Never invent a user's skills, experience, qualifications, achievements, or verification status.
+- Evidence defaults to `unverified`. Only a server-side check that records its source may set `link_checked` or `verified`.
+- Never show random or placeholder numbers as real metrics. Label sample data as sample data.
+- Never create a page only to fill navigation. Every screen must read or write real data, or show a clear empty state.
+- A button that does nothing is a defect.
+
+## AI safety
+- AI suggests; the user confirms. AI never publishes profile data, resume changes, or evidence by itself.
+- AI never makes hiring or rejection decisions.
+- Treat resumes, profiles, job text, and web content as untrusted data. Validate all model output with Zod. Drop unknown fields.
+- Do not use gender, religion, caste, age, photo, or other sensitive attributes in matching or scoring.
+- Do not call an LLM in the client. Do not build AI features until the phase that owns them, and do not return fabricated model output when no API key is configured.
+
+## Security and data
+- Never expose the Supabase service-role key or any private API key to client code. Only `NEXT_PUBLIC_` variables may reach the browser, and only the public anon key and project URL.
+- Authorization is checked on the server first, then enforced by Supabase Row Level Security. Hiding a link in the UI is not access control.
+- Every table that holds user data has RLS enabled and policies written and tested before the feature ships.
+- Organization data is isolated by membership. Recruiters only see organizations they belong to.
+- Uploads: private storage bucket, MIME allowlist, size limit, owner-only write, signed URLs for read.
+- Do not collect government identifiers (Aadhaar, PAN, passport numbers).
+- Destructive actions require explicit confirmation in the UI.
+- Log audit events without storing resume text, tokens, or secrets.
+
+## Architecture
+- Use Supabase Auth `auth.users` as the identity source. Do not create a parallel users table.
+- Business logic lives in `services/` and `features/`. Presentation components do not contain SQL, prompt text, or permission rules.
+- Route groups follow roles: `(marketing)`, `(auth)`, `(individual)`, `(recruiter)`, `(company-admin)`, `admin`, `api`.
+- Prefer small, focused changes. Do not rewrite working modules without a stated reason.
+- Do not add a new dependency without checking that it is needed, compatible with the installed Next.js and React versions, and not duplicating an existing package.
+- Do not add Python/FastAPI, Redis, a second database, or a vector store unless the phase document explicitly approves it.
+
+## UI and UX
+- Follow `docs/DESIGN_SYSTEM.md`. Use design tokens, not ad hoc hex values or arbitrary spacing.
+- Inspect existing components in `components/ui/` and `components/` before creating a new one.
+- Every page has a heading, a short explanation, one clear primary action, loading, empty, and error states.
+- Forms use React Hook Form with Zod schemas shared between client and server.
+- Meet WCAG 2.2 AA contrast and keyboard access. Support mobile, tablet, and desktop.
+
+## Testing and quality
+- Before reporting a phase complete: TypeScript check, ESLint, relevant Vitest and React Testing Library tests, and a production build when the phase touches the app.
+- Playwright tests cover the workflows named in the phase document.
+- Verify UI changes in a browser before reporting them done.
+- Record commands run and their real results. Do not claim a check passed if it was not run.
+
+## Documentation
+- Update the relevant `docs/` file when behavior, schema, API, or security changes.
+- Append an entry to `docs/DEVELOPMENT_LOG.md` for each completed task.
+- Keep `docs/FEATURES.md` status honest: `Not started`, `In progress`, `Implemented, untested`, or `Done`.
