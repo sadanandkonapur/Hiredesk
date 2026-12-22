@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { authNav, publicNav, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
@@ -46,8 +47,9 @@ export function PublicHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="rounded-sm text-lg font-semibold tracking-tight text-brand-navy"
+          className="inline-flex items-center gap-2 rounded-sm text-lg font-semibold tracking-tight text-brand-navy"
         >
+          <BrandLogo />
           {siteConfig.name}
         </Link>
 

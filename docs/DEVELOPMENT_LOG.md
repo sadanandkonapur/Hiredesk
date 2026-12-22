@@ -4,6 +4,25 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Logo beside the HireDesk name
+
+**Summary**
+- Added the website logo beside the HireDesk name in the public header, the signed-in workspace header, and the public footer.
+- The logo uses `src/app/icon.png`, the same image as the browser tab icon. It is decorative, and the HireDesk text beside it provides the name.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+- `vitest run tests/unit/public-header.test.tsx tests/unit/public-pages.test.tsx`: 18 passed
+- Browser: the local home page showed the logo beside HireDesk in the header on a narrow viewport and at desktop width. The header and footer logo images loaded.
+
+**Known issues and limitations**
+- The signed-in workspace header was not viewed because the browser was signed out.
+- This change is not pushed to GitHub or deployed.
+- The Next.js development indicator showed a hydration difference caused by `data-cursor-ref` attributes added to the page by the browser automation.
+
+---
+
 ## 2026-12-22 — Website icon
 
 **Summary**

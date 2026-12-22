@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceNav, type WorkspaceNavItem } from "@/components/layout/workspace-nav";
+import { BrandLogo } from "@/components/layout/brand-logo";
 
 export type { WorkspaceNavItem };
 
@@ -32,8 +33,9 @@ export function WorkspaceShell({
           <div className="min-w-0">
             <Link
               href="/dashboard"
-              className="text-base font-semibold tracking-tight text-brand-navy-foreground"
+              className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-brand-navy-foreground"
             >
+              <BrandLogo className="size-8 sm:size-9" />
               HireDesk
             </Link>
             <p className="truncate text-xs text-brand-navy-foreground/75">{areaLabel}</p>
