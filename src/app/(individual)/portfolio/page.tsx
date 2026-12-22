@@ -6,6 +6,7 @@ import { buildPortfolioLatex } from "@/lib/latex/document";
 import { evidenceStatusLabel } from "@/lib/validations/evidence";
 import { loadLatexDocument } from "@/services/latex-documents";
 import { requireAccess } from "@/lib/auth/guards";
+import { getSiteUrl } from "@/lib/env/public";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadEvidenceList } from "@/services/evidence";
 import { loadPortfolioSettings, type PublicPortfolioData } from "@/services/portfolio";
@@ -89,10 +90,12 @@ export default async function PortfolioPage() {
       })),
   };
 
-  const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
-    /\/+$/,
-    "",
-  );
+  let siteOrigin = "http://localhost:3000";
+  try {
+    siteOrigin = getSiteUrl();
+  } catch {
+    // Keep the local origin only when no public origin is configured.
+  }
 
   return (
     <div className="space-y-8">

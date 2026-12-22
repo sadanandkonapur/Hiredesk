@@ -4,6 +4,25 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Keep the production build running when the site origin is unavailable
+
+**Summary**
+- A Vercel build at 11:39 cloned commit `5a94729`, which is older than the site-origin fix in `47f98e3`. That build failed again with `NEXT_PUBLIC_SITE_URL must be a site origin without a path, credentials or query.`
+- Loading `next.config.ts` in production no longer stops the build when the site origin cannot be resolved. It prints the configuration message and continues.
+- The portfolio page uses the resolved site origin for its public link, so it uses the Vercel domain when `NEXT_PUBLIC_SITE_URL` is missing or local.
+
+**Checks**
+- Production-mode `next build` with `VERCEL_ENV=production`, no Vercel domain variables, and local `NEXT_PUBLIC_SITE_URL=http://localhost:3000`: passed. The build printed `Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin before deploying.` and completed.
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+- `vitest run tests/unit/redirects-and-env.test.ts`: 34 passed
+
+**Known issues and limitations**
+- Redeploying an earlier failed Vercel deployment builds the commit that deployment used. The deployment must use the latest commit on `main`.
+- Confirmation and password-reset links still need a public origin when they are created. Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin, and use the same origin in Supabase Auth.
+
+---
+
 ## 2026-12-22 — Allow the Vercel production build to resolve the site origin
 
 **Summary**
