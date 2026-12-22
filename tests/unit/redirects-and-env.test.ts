@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { safeNextPath } from "@/lib/auth/redirects";
-import { isSecretSupabaseKey, jwtRoleClaim, parsePublicSupabaseEnv, parseSiteOrigin } from "@/lib/env/public";
+import { isSecretSupabaseKey, jwtRoleClaim, parsePublicSupabaseEnv, parseSiteOrigin, resolveSiteUrl } from "@/lib/env/public";
 
 describe("site origin for confirmation and recovery links", () => {
   it.each(["http://localhost:3000", "https://localhost", "https://127.0.0.1",
@@ -13,6 +13,37 @@ describe("site origin for confirmation and recovery links", () => {
   it("normalizes HTTPS origins and keeps local development working", () => {
     expect(parseSiteOrigin("https://hire.example/", true)).toBe("https://hire.example");
     expect(parseSiteOrigin("http://localhost:3000", false)).toBe("http://localhost:3000");
+    expect(parseSiteOrigin("hire.example", true)).toBe("https://hire.example");
+    expect(parseSiteOrigin('"https://hire.example"', true)).toBe("https://hire.example");
+  });
+
+  it("uses the Vercel production domain when the site URL is not set", () => {
+    expect(resolveSiteUrl({
+      NEXT_PUBLIC_SITE_URL: "",
+      VERCEL_ENV: "production",
+      VERCEL_PROJECT_PRODUCTION_URL: "hiredesk.vercel.app",
+      VERCEL_URL: "hiredesk-abc.vercel.app",
+    })).toBe("https://hiredesk.vercel.app");
+  });
+
+  it("keeps an explicitly configured site URL ahead of the Vercel domain", () => {
+    expect(resolveSiteUrl({
+      NEXT_PUBLIC_SITE_URL: "https://hiredesk.example",
+      VERCEL_ENV: "production",
+      VERCEL_PROJECT_PRODUCTION_URL: "hiredesk.vercel.app",
+    })).toBe("https://hiredesk.example");
+  });
+
+  it("uses the Vercel production domain when production is configured with localhost", () => {
+    expect(resolveSiteUrl({
+      NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+      VERCEL_ENV: "production",
+      VERCEL_PROJECT_PRODUCTION_URL: "hiredesk.vercel.app",
+    })).toBe("https://hiredesk.vercel.app");
+  });
+
+  it("still fails when neither a site URL nor a Vercel domain is available", () => {
+    expect(() => resolveSiteUrl({ VERCEL_ENV: "production" })).toThrow(/NEXT_PUBLIC_SITE_URL/);
   });
 });
 

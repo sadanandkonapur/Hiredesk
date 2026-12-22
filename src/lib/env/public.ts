@@ -72,7 +72,11 @@ export function getPublicSupabaseEnv(): PublicSupabaseEnv {
  * never from the request Host header, so a crafted request cannot change the link target.
  */
 export function parseSiteOrigin(value: string | undefined, production: boolean): string {
-  const raw = value?.trim();
+  let raw = value?.trim().replace(/^["']|["']$/g, "").trim();
+  // A host copied without a scheme, such as hiredesk.vercel.app, is still an origin.
+  if (raw && !/^[a-z][a-z0-9+.-]*:/i.test(raw) && !raw.startsWith("//")) {
+    raw = `https://${raw}`;
+  }
   const url = raw && URL.canParse(raw) ? new URL(raw) : null;
   if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password ||
       url.pathname !== "/" || url.search || url.hash) {
@@ -85,6 +89,43 @@ export function parseSiteOrigin(value: string | undefined, production: boolean):
   return url.origin;
 }
 
+/**
+ * Site origin from configuration. When NEXT_PUBLIC_SITE_URL is blank, a Vercel
+ * deployment uses the domain Vercel assigns: the production domain in production,
+ * and the deployment URL for previews.
+ */
+export function resolveSiteUrl(source: {
+  NEXT_PUBLIC_SITE_URL?: string;
+  VERCEL_ENV?: string;
+  VERCEL_PROJECT_PRODUCTION_URL?: string;
+  VERCEL_URL?: string;
+}): string {
+  const production = source.VERCEL_ENV === "production";
+  const configured = source.NEXT_PUBLIC_SITE_URL?.trim();
+  const vercelHost = production
+    ? source.VERCEL_PROJECT_PRODUCTION_URL?.trim() || source.VERCEL_URL?.trim()
+    : source.VERCEL_URL?.trim() || source.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+
+  if (configured) {
+    try {
+      return parseSiteOrigin(configured, production);
+    } catch (error) {
+      // A local or unusable value copied into Vercel should not block the deployment
+      // when Vercel already provides the public domain.
+      if (!vercelHost) throw error;
+    }
+  }
+
+  if (vercelHost) return parseSiteOrigin(vercelHost, production);
+
+  return parseSiteOrigin(configured, production);
+}
+
 export function getSiteUrl(): string {
-  return parseSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_ENV === "production");
+  return resolveSiteUrl({
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    VERCEL_ENV: process.env.VERCEL_ENV,
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    VERCEL_URL: process.env.VERCEL_URL,
+  });
 }

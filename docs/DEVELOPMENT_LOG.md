@@ -4,6 +4,27 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Allow the Vercel production build to resolve the site origin
+
+**Summary**
+- The Vercel production build of commit `5a94729` failed while loading `next.config.ts` with `NEXT_PUBLIC_SITE_URL must be a site origin without a path, credentials or query.`
+- When `NEXT_PUBLIC_SITE_URL` is blank, the site origin now comes from the domain Vercel provides: `VERCEL_PROJECT_PRODUCTION_URL` in production, and `VERCEL_URL` for previews.
+- In production, a configured value that cannot be used as the public origin, including `http://localhost:3000`, falls back to the Vercel domain when that domain is available.
+- A value without a scheme, such as `hiredesk.vercel.app`, is read as an HTTPS origin. Surrounding quotes are ignored.
+- A valid configured HTTPS origin is still used ahead of the Vercel domain. Without a Vercel domain, an invalid or missing value still fails.
+
+**Checks**
+- Production-mode `next build` with `VERCEL_ENV=production` and a Vercel production domain, while local `.env.local` contains `http://localhost:3000`: passed
+- `vitest run tests/unit/redirects-and-env.test.ts`: 34 passed
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+
+**Known issues and limitations**
+- The Vercel deployment was not rerun from here.
+- Supabase Auth should use the same public origin for its Site URL and redirect URLs, so confirmation and password-reset emails return to the deployed site.
+
+---
+
 ## 2026-12-22 — Mobile and desktop layout, login, and navigation responsiveness
 
 **Summary**
