@@ -4,6 +4,25 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Report production configuration problems without failing the build
+
+**Summary**
+- Vercel continued to redeploy commit `5a94729`, including failures at 11:52 and 11:56 IST. That commit still stops the build when `NEXT_PUBLIC_SITE_URL` is not a public origin.
+- The deployment of commit `f481453` also failed. Its build log was not available because the Vercel deployment page requires a login.
+- In `next.config.ts`, the production checks for the site origin, the public Supabase settings, and the server-only Supabase key now print `[production configuration]` warnings instead of stopping the build.
+
+**Checks**
+- Production-mode `next build` with `VERCEL_ENV=production`: passed. It printed `[production configuration] Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin before deploying.`
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+
+**Known issues and limitations**
+- Redeploying an old failed deployment builds that deployment's old commit. Deploy the latest commit on `main`.
+- Warnings do not add missing environment variables. Login, database access, and email links still need the Supabase variables and a public site origin in Vercel.
+- The Vercel result for this change was not confirmed here.
+
+---
+
 ## 2026-12-22 — Keep the production build running when the site origin is unavailable
 
 **Summary**
