@@ -4,6 +4,23 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Website icon
+
+**Summary**
+- Added the supplied HD logo as the website icon at `src/app/icon.png`.
+- The supplied file was named `src/app/icon.jpg`, but its contents were WebP. Next.js icon files support `.ico`, `.jpg`, `.jpeg`, `.png`, and `.svg`, and the page declared the file as `image/jpeg`.
+- The image was converted to a 512 × 512 PNG, which keeps its transparency, and the misnamed `.jpg` file was removed. The file size changed from 1,118,350 bytes to 242,615 bytes.
+
+**Checks**
+- `next build`: passed, and generated `/icon.png`
+- The local home page included `<link rel="icon" href="/icon.png?icon.2dx-eoh03ynwo.png" sizes="512x512" type="image/png"/>`.
+
+**Known issues and limitations**
+- Browsers can keep a previously cached tab icon until the page is reloaded.
+- The Vercel deployment of this icon was not confirmed at the time of this entry.
+
+---
+
 ## 2026-12-22 — Report production configuration problems without failing the build
 
 **Summary**
