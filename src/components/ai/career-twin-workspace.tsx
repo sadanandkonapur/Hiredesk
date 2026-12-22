@@ -13,9 +13,62 @@ import {
   runSkillGapAction,
 } from "@/features/ai/actions";
 
+function labelFor(key: string): string {
+  const words = key.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function SuggestionValue({ value }: { value: unknown }) {
+  if (value === null || value === undefined || value === "") {
+    return <span className="text-sm text-foreground-muted">None</span>;
+  }
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return <span className="text-sm text-foreground">{String(value).replaceAll("_", " ")}</span>;
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) {
+      return <span className="text-sm text-foreground-muted">None</span>;
+    }
+    return (
+      <ol className="list-decimal space-y-3 pl-5">
+        {value.map((item, index) => (
+          <li key={index} className="text-sm text-foreground">
+            {typeof item === "object" && item !== null ? (
+              <div className="rounded-md border border-border-subtle bg-surface p-3">
+                <SuggestionValue value={item} />
+              </div>
+            ) : (
+              <SuggestionValue value={item} />
+            )}
+          </li>
+        ))}
+      </ol>
+    );
+  }
+  if (typeof value === "object") {
+    return (
+      <dl className="space-y-3">
+        {Object.entries(value as Record<string, unknown>).map(([key, entry]) => (
+          <div key={key}>
+            <dt className="text-sm font-semibold text-foreground">{labelFor(key)}</dt>
+            <dd className="mt-1">
+              <SuggestionValue value={entry} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+  return null;
+}
+
 export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean }) {
-  const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
-  const [resultJson, setResultJson] = useState<string | null>(null);
+  const [status, setStatus] = useState<{
+    kind: "ok" | "error";
+    text: string;
+    section: string;
+  } | null>(null);
+  const [result, setResult] = useState<unknown>(null);
   const [roleDesc, setRoleDesc] = useState("");
   const [goal, setGoal] = useState("");
   const [hoursPerWeek, setHoursPerWeek] = useState("6");
@@ -24,18 +77,37 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
   const [bulletsText, setBulletsText] = useState("");
   const [pending, startTransition] = useTransition();
 
-  function runAction(fn: () => Promise<{ status: string; message: string; data?: unknown }>) {
+  function runAction(
+    section: string,
+    fn: () => Promise<{ status: string; message: string; data?: unknown }>,
+  ) {
     setStatus(null);
-    setResultJson(null);
+    setResult(null);
     startTransition(async () => {
       const res = await fn();
       if (res.status === "ok") {
-        setStatus({ kind: "ok", text: res.message });
-        setResultJson(JSON.stringify(res.data, null, 2));
+        setStatus({ kind: "ok", text: res.message, section });
+        setResult(res.data ?? null);
       } else {
-        setStatus({ kind: "error", text: res.message });
+        setStatus({ kind: "error", text: res.message, section });
       }
     });
+  }
+
+  function sectionStatus(section: string) {
+    if (!status || status.section !== section) return null;
+    return (
+      <p
+        role={status.kind === "error" ? "alert" : "status"}
+        className={`rounded-md border px-3 py-2 text-sm ${
+          status.kind === "error"
+            ? "border-danger bg-surface text-danger"
+            : "border-border-subtle bg-surface text-success"
+        }`}
+      >
+        {status.text}
+      </p>
+    );
   }
 
   return (
@@ -53,19 +125,6 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
         </div>
       )}
 
-      {status && (
-        <p
-          role={status.kind === "error" ? "alert" : "status"}
-          className={`rounded-md border px-3 py-2 text-sm ${
-            status.kind === "error"
-              ? "border-danger bg-surface text-danger"
-              : "border-border-subtle bg-surface text-success"
-          }`}
-        >
-          {status.text}
-        </p>
-      )}
-
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
           <h2 className="text-base font-semibold text-foreground">Profile improvement</h2>
@@ -76,10 +135,11 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
           <Button
             type="button"
             disabled={pending}
-            onClick={() => runAction(() => runProfileImprovementAction())}
+            onClick={() => runAction("profile", () => runProfileImprovementAction())}
           >
             {pending ? "Working…" : "Suggest improvements"}
           </Button>
+          {sectionStatus("profile")}
         </section>
 
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
@@ -95,10 +155,13 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
           <Button
             type="button"
             disabled={pending}
-            onClick={() => runAction(() => runSkillGapAction({ targetRoleDescription: roleDesc }))}
+            onClick={() =>
+              runAction("skills", () => runSkillGapAction({ targetRoleDescription: roleDesc }))
+            }
           >
             Analyze skill gaps
           </Button>
+          {sectionStatus("skills")}
         </section>
 
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
@@ -109,6 +172,7 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
             placeholder="e.g. Backend Engineer working with PostgreSQL"
+            hint="Enter at least 5 characters. The example text is only a placeholder."
           />
           <TextField
             id="ai-hours"
@@ -121,13 +185,14 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
             type="button"
             disabled={pending}
             onClick={() =>
-              runAction(() =>
+              runAction("roadmap", () =>
                 runCareerRoadmapAction({ goal, hoursPerWeek: Number(hoursPerWeek) }),
               )
             }
           >
             Generate roadmap
           </Button>
+          {sectionStatus("roadmap")}
         </section>
 
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
@@ -143,10 +208,13 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
           <Button
             type="button"
             disabled={pending}
-            onClick={() => runAction(() => runJobAnalysisAction({ jobDescription: jobDesc }))}
+            onClick={() =>
+              runAction("job", () => runJobAnalysisAction({ jobDescription: jobDesc }))
+            }
           >
             Analyze description
           </Button>
+          {sectionStatus("job")}
         </section>
 
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
@@ -161,10 +229,13 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
           <Button
             type="button"
             disabled={pending}
-            onClick={() => runAction(() => runInterviewPrepAction({ targetRole }))}
+            onClick={() =>
+              runAction("interview", () => runInterviewPrepAction({ targetRole }))
+            }
           >
             Generate practice questions
           </Button>
+          {sectionStatus("interview")}
         </section>
 
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5 space-y-3">
@@ -180,19 +251,25 @@ export function CareerTwinWorkspace({ aiConfigured }: { aiConfigured: boolean })
           <Button
             type="button"
             disabled={pending}
-            onClick={() => runAction(() => runResumeImprovementAction({ bulletsText }))}
+            onClick={() =>
+              runAction("resume", () => runResumeImprovementAction({ bulletsText }))
+            }
           >
             Suggest bullet edits
           </Button>
+          {sectionStatus("resume")}
         </section>
       </div>
 
-      {resultJson && (
+      {result !== null && (
         <section className="rounded-lg border border-border-subtle bg-surface-raised p-5">
           <h2 className="text-base font-semibold text-foreground">Validated AI suggestion</h2>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-border-subtle bg-surface p-3 text-xs text-foreground">
-            {resultJson}
-          </pre>
+          <p className="mt-1 text-sm text-foreground-muted">
+            Review this suggestion. Nothing is applied to your profile until you choose to use it.
+          </p>
+          <div className="mt-4">
+            <SuggestionValue value={result} />
+          </div>
         </section>
       )}
     </div>

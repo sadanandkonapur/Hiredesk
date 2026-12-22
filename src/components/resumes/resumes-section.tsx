@@ -22,6 +22,7 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
   const router = useRouter();
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -43,6 +44,7 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
       const res = await uploadResumeAction(formData);
       if (res.status === "ok") {
         if (uploadInputRef.current) uploadInputRef.current.value = "";
+        setSelectedFileName(null);
         setStatus({ kind: "ok", text: res.message });
         router.refresh();
       } else {
@@ -132,19 +134,21 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
 
       <section
         aria-labelledby="upload-resume-heading"
-        className="rounded-lg border border-border-subtle bg-surface-raised p-6"
+        className="min-w-0 rounded-lg border border-border-subtle bg-surface-raised p-4 sm:p-6"
       >
         <h2 id="upload-resume-heading" className="text-lg font-semibold text-foreground">
-          Upload a resume
+          Upload a PDF or Word resume
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">
-          Accepted formats: PDF or DOCX, up to 5 MB. Files are stored privately and are not parsed
-          automatically in this phase.
+          Upload a PDF file or a Word document (.docx), up to 5 MB. Files are stored privately.
         </p>
-        <form onSubmit={handleUpload} className="mt-4 flex flex-wrap items-end gap-3">
+        <form onSubmit={handleUpload} className="mt-4 space-y-3">
           <div>
-            <label htmlFor="resume-file" className="block text-sm font-medium text-foreground">
-              Resume file
+            <label
+              htmlFor="resume-file"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-border-control bg-surface-raised px-5 py-2 text-sm font-medium text-foreground hover:bg-surface-muted md:min-h-9"
+            >
+              Choose PDF or Word file
             </label>
             <input
               ref={uploadInputRef}
@@ -152,18 +156,22 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
               name="file"
               type="file"
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              className="mt-1 block text-sm text-foreground"
+              onChange={(event) => setSelectedFileName(event.target.files?.[0]?.name ?? null)}
+              className="sr-only"
             />
+            <p className="mt-2 break-all text-sm text-foreground-muted" aria-live="polite">
+              {selectedFileName ? `Selected: ${selectedFileName}` : "No file selected. PDF and Word (.docx) are accepted."}
+            </p>
           </div>
           <Button type="submit" disabled={pending}>
-            {pending ? "Uploading…" : "Upload resume"}
+            {pending ? "Uploading…" : "Upload PDF or Word resume"}
           </Button>
         </form>
       </section>
 
       <section
         aria-labelledby="resume-list-heading"
-        className="rounded-lg border border-border-subtle bg-surface-raised p-6"
+        className="min-w-0 rounded-lg border border-border-subtle bg-surface-raised p-4 sm:p-6"
       >
         <h2 id="resume-list-heading" className="text-lg font-semibold text-foreground">
           Your resumes ({initialResumes.length})
@@ -180,7 +188,7 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-foreground">
+                      <p className="break-all text-sm font-semibold text-foreground">
                         {resume.original_filename}
                       </p>
                       {resume.is_primary && (
@@ -248,7 +256,7 @@ export function ResumesSection({ initialResumes }: { initialResumes: ResumeRow[]
                         htmlFor={`replace-${resume.id}`}
                         className="block text-xs font-medium text-foreground"
                       >
-                        New PDF or DOCX file
+                        New PDF or Word (.docx) file
                       </label>
                       <input
                         id={`replace-${resume.id}`}

@@ -7,16 +7,21 @@ export const metadata: Metadata = {
   title: "Create an account",
 };
 
-export default async function RegisterPage() {
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
   await redirectSignedInVisitor();
+  const recruiter = (await searchParams).role === "recruiter";
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-6 rounded-lg border border-border bg-surface-raised p-5 sm:p-8">
       <PageHeader
         title="Create an account"
-        description="Individuals and recruiters register here. We send a confirmation email before your account opens."
+        description="Choose how you’ll use HireDesk. Confirm your email to open your workspace."
       />
-      <RegisterForm />
+      <RegisterForm initialRole={recruiter ? "recruiter" : "individual"} />
     </div>
   );
 }

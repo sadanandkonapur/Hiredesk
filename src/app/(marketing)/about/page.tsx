@@ -27,7 +27,7 @@ export default function AboutPage() {
     <div className="flex flex-col gap-10">
       <PageHeader
         title={`About ${siteConfig.name}`}
-        description="HireDesk is a career growth and talent discovery platform. It is being built in clear phases, and each phase is tested before the next one starts."
+        description="HireDesk helps people share their work, find open roles and connect with hiring teams."
       />
       <div className="grid gap-6 md:grid-cols-3">
         {principles.map((principle) => (

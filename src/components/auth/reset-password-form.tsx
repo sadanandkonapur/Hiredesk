@@ -8,7 +8,7 @@ import { resetPasswordAction, type ActionResult } from "@/features/auth/actions"
 import { resetPasswordSchema, type ResetPasswordInput } from "@/lib/validations/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { PasswordField } from "./password-field";
 import { applyServerFieldErrors } from "@/components/auth/register-form";
 
 export function ResetPasswordForm() {
@@ -41,20 +41,18 @@ export function ResetPasswordForm() {
         <Alert tone={result.status === "ok" ? "success" : "error"}>{result.message}</Alert>
       ) : null}
 
-      <TextField
+      <PasswordField
         id="password"
         label="New password"
-        type="password"
         autoComplete="new-password"
         hint="At least 12 characters. It cannot be your email address."
         error={formState.errors.password?.message}
         {...register("password")}
       />
 
-      <TextField
+      <PasswordField
         id="confirmPassword"
         label="Confirm new password"
-        type="password"
         autoComplete="new-password"
         error={formState.errors.confirmPassword?.message}
         {...register("confirmPassword")}

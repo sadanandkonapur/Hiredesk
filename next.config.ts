@@ -1,13 +1,26 @@
 import type { NextConfig } from "next";
+import { getPublicSupabaseEnv, getSiteUrl, isSecretSupabaseKey } from "./src/lib/env/public";
+
+// Catch bad email redirects and missing credentials before a production promotion.
+// Local builds and preview environments can still use their own test settings.
+if (process.env.VERCEL_ENV === "production") {
+  getSiteUrl();
+  const { url } = getPublicSupabaseEnv();
+  if (new URL(url).protocol !== "https:") throw new Error("Supabase must use HTTPS.");
+  if (!isSecretSupabaseKey(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "")) {
+    throw new Error("Set a server-only SUPABASE_SERVICE_ROLE_KEY for production.");
+  }
+}
 
 /**
- * Security headers. CSP is tightened in Phase 10 once every external
- * origin is known. These baseline headers apply from Phase 1.
+ * Restrict embedding, document base URLs and plugins without interfering with
+ * Next's inline hydration scripts or outbound employer links.
  */
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
+  { key: "Content-Security-Policy", value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
@@ -22,6 +35,9 @@ const nextConfig: NextConfig = {
   // unrelated lockfile in a parent folder such as the user's home directory.
   turbopack: {
     root: import.meta.dirname,
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

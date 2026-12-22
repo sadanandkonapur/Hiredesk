@@ -123,7 +123,18 @@ export async function runCareerRoadmapAction(raw: unknown): Promise<
     })
     .safeParse(raw);
   if (!parsed.success) {
-    return { status: "error", message: "Enter a goal and weekly hours (1–80)." };
+    const goalIssue = parsed.error.issues.some((issue) => issue.path[0] === "goal");
+    const hoursIssue = parsed.error.issues.some((issue) => issue.path[0] === "hoursPerWeek");
+    if (goalIssue && hoursIssue) {
+      return {
+        status: "error",
+        message: "Enter a career goal of at least 5 characters, and weekly hours from 1 to 80.",
+      };
+    }
+    if (goalIssue) {
+      return { status: "error", message: "Enter a career goal of at least 5 characters." };
+    }
+    return { status: "error", message: "Enter weekly hours from 1 to 80." };
   }
 
   const skills = await loadCandidateSkills(supabase, user.id);

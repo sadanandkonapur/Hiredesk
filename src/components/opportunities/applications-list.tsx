@@ -152,7 +152,6 @@ export function ApplicationsAndSavedSection({
                   </Link>
                   <p className="text-xs text-foreground-muted">
                     {OPPORTUNITY_KIND_LABELS[opp.kind]} · {WORK_MODE_LABELS[opp.work_mode]}
-                    {opp.is_sample ? " · Sample" : ""}
                   </p>
                 </div>
                 <ConfirmButton

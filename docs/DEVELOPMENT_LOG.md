@@ -4,6 +4,191 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-22 — Mobile and desktop layout, login, and navigation responsiveness
+
+**Summary**
+- On screens narrower than `lg`, the workspace menu button sat beside the page content because the shell arranged its children in a row. The shell now stacks the navigation above the content on those screens, and places the sidebar beside the content from `lg`.
+- Below `lg`, workspace links are shown as wrapped buttons above the page, so each section can be opened with one tap. The desktop sidebar is unchanged.
+- Workspace links show a small pending mark while the next page is loading.
+- The login form prefetches the dashboard, recruiter, and onboarding pages. After a successful login it replaces the login page with the destination, and the button stays on “Logging in…” while that page opens.
+- The resumes page uses the email already read by the access check, removing a second request to the authentication server.
+- Pages prevent sideways overflow. Long words and resume file names wrap. Controls respond without the double-tap delay. LaTeX text areas use 16 px text on small screens so mobile browsers do not zoom when the field is focused.
+- Resume and LaTeX cards use smaller padding on narrow screens. The LaTeX preview uses smaller padding on narrow screens, and template choices sit in three columns from `sm`.
+- Public page content uses less vertical padding on narrow screens. Page headings use a smaller size on narrow screens.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+- Browser: `/`, `/login`, and `/opportunities` loaded. At a 375 px viewport, `/`, `/login`, `/opportunities`, and `/p/sadanand-konapur` had no horizontal overflow. At 1440 px, `/login` and `/opportunities` had no horizontal overflow, and the login card was centered.
+- A warm reload of `/login` in the development server reached the load event in about 2.5 seconds. An earlier request, while several test runs were active, took about 16 seconds.
+
+**Known issues and limitations**
+- Signed-in workspace pages, including the mobile workspace navigation and LaTeX editor, were not viewed in the browser because the browser was signed out and `/dashboard` redirected to `/login`.
+- A successful login was not submitted, so the time from login to the dashboard was not measured.
+- The first unit test run failed: 5 tests in `tests/unit/auth-forms.test.tsx` failed with `TypeError: router.prefetch is not a function`, because the login form called `router.prefetch` while the test router mock did not provide it. The login form now skips prefetching when `router.prefetch` is unavailable. The rerun passed: 57 files, 370 tests. TypeScript and ESLint passed again.
+- The development server compiles pages on demand, so the first visit to a page is slower than later visits and slower than a production build.
+
+---
+
+## 2026-12-21 — Professional LaTeX PDF layout
+
+**Summary**
+- The downloaded PDF `portfolio.pdf` showed the browser date and file name at the top, contact details split onto separate lines with lone `|` separators, and sample text such as `your.email@gmail.com`, `+91 XXXXX XXXXX`, `[Month Year -- Present]`, and `[Company Name]`.
+- Header contact lines are joined with `|` separators, and lines that contain only a separator are omitted.
+- PDF printing uses its own page styles, full A4 width, and zero page margin so the browser has less room for its header and footer. The print document title is blank.
+- The editor warns when sample placeholder text is still present.
+- Sharing and visibility remains available. `http://localhost:3000/p/sadanand-konapur` returned HTTP 200 and included the profile name. The public portfolio database function returned that handle.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src`: passed
+- `vitest run tests/unit/latex-document.test.ts`: 5 passed
+
+**Known issues and limitations**
+- Browser print headers and footers are controlled by the browser print dialog. If they still appear, turn off “Headers and footers” in that dialog.
+- Placeholder text stays in the LaTeX until the user replaces it.
+- The downloaded PDF was not regenerated and inspected after this change.
+
+---
+
+## 2026-12-21 — Template previews and one-page LaTeX PDF
+
+**Summary**
+- Template choices now show a small page preview and mark the selected template. Clicking a template applies it.
+- The resume preview uses the selected template’s type style, and it is shown at A4 proportions.
+- Generated LaTeX starts with the compact one-page layout: 10 pt text and 0.45 inch margins.
+- “Download PDF (one page)” prints only the resume preview in a separate frame and scales it to fit one A4 page. The earlier print command hid the rest of the page with `visibility: hidden`, which kept that content’s space and could add blank pages.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src`: passed
+- `vitest run tests/unit/latex-document.test.ts`: 4 passed
+
+**Known issues and limitations**
+- The PDF download opens the browser print dialog. The user chooses Save as PDF.
+- A `.tex` file compiled in another editor uses the LaTeX layout in that file. Very long content can still need more than one page there.
+- Signed-in pages were not checked in the automation browser because it redirected to login.
+
+---
+
+## 2026-12-21 — LaTeX templates, resume upload, and Passport removal
+
+**Summary**
+- Added Classic, Modern, and Compact LaTeX templates to the resume and portfolio editors. Applying a template changes the layout and keeps the document content.
+- The editor checks LaTeX structure: document class, document environment, matching braces, and matching environments. Saving is refused while those checks fail.
+- If the `latex_documents` table is missing, saving stores the LaTeX code in this browser, separated by user and document type.
+- Resume upload is labelled “Upload a PDF or Word resume”, with a “Choose PDF or Word file” control and the selected file name.
+- Removed Passport from the individual navigation, the dashboard summary card, and dashboard next steps. `/evidence` and `/evidence/[id]` redirect to `/dashboard`. Saved evidence records were not deleted.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src`: passed
+- `vitest run tests/unit/latex-document.test.ts tests/unit/dashboard-summary.test.ts`: 6 passed
+
+**Known issues and limitations**
+- LaTeX saved only in the browser is available on that browser.
+- Signed-in pages were not viewed in the browser because the automation browser redirected to login.
+- The development log recorded an AI provider failure with `http_503` at 00:38:13.
+
+---
+
+## 2026-12-21 — LaTeX resume and LaTeX portfolio
+
+**Summary**
+- Added a LaTeX resume editor on `/resumes`. It starts with LaTeX generated from the signed-in user's saved profile, skills, experience, education, and projects.
+- Added a LaTeX portfolio editor on `/portfolio`. It uses the sections selected for the public portfolio, and only public projects and public proof of work.
+- Job seekers can edit the code, load a `.tex` file, save it, download `.tex`, view a layout preview, and use the browser print dialog to save the preview as PDF.
+- Added migration `20261221150000_latex_documents.sql`, creating `public.latex_documents` with owner-only RLS.
+- LaTeX is not compiled on the server. The downloaded `.tex` file can be compiled in Overleaf or another LaTeX editor.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src tests/unit/latex-document.test.ts`: passed
+- `vitest run tests/unit/latex-document.test.ts`: 4 passed
+- Public-key request to `/rest/v1/latex_documents`: HTTP 404, so the new table is not available on the live project yet.
+
+**Known issues and limitations**
+- Saving LaTeX code will fail until migration `20261221150000_latex_documents.sql` is applied to the Supabase project.
+- No LaTeX compiler is installed locally. PDF output from the page uses the browser print dialog and the layout preview.
+- Signed-in pages were not checked in the browser because the automation browser was signed out.
+
+---
+
+## 2026-12-21 — Require the Career Twin output format from Gemini
+
+**Summary**
+- After `LLM_MODEL` was changed to `gemini-3.5-flash-lite`, Career roadmap returned “The AI response did not match the required format and was discarded.”
+- The prompts said to match the requested schema, but they did not list the required JSON fields. The roadmap schema requires `steps`, and each step requires `description`, `reason`, and a `suggested_evidence_type` from a fixed list.
+- Each feature prompt now states its exact JSON shape. Prompt versions are `v1.1`.
+- Gemini requests include `generationConfig.responseJsonSchema`, generated from the same Zod schema that validates the response. Validation still discards output that does not match.
+- The validated suggestion is displayed as labelled fields and numbered lists instead of raw JSON.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src tests/unit/ai-provider.test.ts`: passed
+- `vitest run tests/unit/ai-provider.test.ts tests/unit/ai-runner.test.ts`: 7 passed
+
+**Known issues and limitations**
+- The signed-in roadmap was not generated again after this change, so a successful live Gemini response is not yet confirmed.
+
+---
+
+## 2026-12-21 — Send Gemini requests through the native Google endpoint
+
+**Summary**
+- Career roadmap with the goal “python” showed “The AI service could not complete this request. Try again.”
+- `.env.local` uses a Gemini key beginning with `AQ.`, `LLM_API_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, and `LLM_MODEL=gemini-2.5-flash`.
+- The provider sent that key as `Authorization: Bearer` to Google’s OpenAI-compatible endpoint. Reports from 2026 describe `AQ.` keys being rejected on that endpoint.
+- When the configured base URL is on `generativelanguage.googleapis.com`, requests now go to Google’s native `generateContent` endpoint with the key in the `x-goog-api-key` header. The request asks for JSON output and does not send `temperature`.
+- Other OpenAI-compatible providers still use bearer authentication.
+- The development log recorded `portfolio.settings_save_failed` with code `42501` twice, confirming the earlier portfolio save was rejected for insufficient database permission.
+
+**Checks**
+- `vitest run tests/unit/ai-provider.test.ts tests/unit/ai-runner.test.ts`: 7 passed
+- `eslint src tests/unit/ai-provider.test.ts`: passed
+
+**Known issues and limitations**
+- A live request to Gemini with the saved key was not made, so acceptance of the key by Google is unverified.
+- `gemini-2.5-flash` is deprecated. Google documents that requests to it are routed to `gemini-3.5-flash-lite`. The configured model name was left unchanged.
+
+---
+
+## 2026-12-21 — Fix portfolio settings save and Career Twin validation message
+
+**Summary**
+- Saving public portfolio settings showed “Something went wrong. Try again.” The save used `upsert`, and PostgREST’s conflict update writes `user_id`. Migration 0006 grants `authenticated` update only on selected columns and does not grant update on `profile_settings.user_id`.
+- Portfolio, privacy, and community privacy saves now update an existing `profile_settings` row without `user_id`, and insert a row only when none exists.
+- AI Career Twin showed “Enter a goal and weekly hours (1–80).” at the top of the page. The Career goal field in the screenshot showed only its placeholder, so the goal was empty and failed the 5-character minimum. The message now names the missing field and appears inside the Career roadmap card. The goal field notes that the example text is a placeholder.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint src`: passed
+- `vitest run`: 51 files, 331 tests passed before the new write test
+- `vitest run tests/unit/profile-settings-write.test.ts tests/unit/portfolio-actions.test.ts`: 5 passed
+
+**Known issues and limitations**
+- The signed-in portfolio save was not clicked in a browser after this change. The automation browser redirected `/portfolio` to `/login`.
+- AI requests that pass validation can still fail while the AI provider reports no remaining credits.
+
+---
+
+## 2026-12-21 — Reference palette and UI polish
+
+**Summary**
+- Applied the reference palette: Deep Forest `#0F3D3A`, Golden Hour `#F4B13B`, Terracotta Clay `#E0745E`, Warm Sand `#F2E6D6`.
+- Primary buttons use Golden Hour with Deep Forest text. Cards use larger rounded corners. Dashboard summary cards use the four reference colors.
+- Defined the previously missing `border-subtle` and `surface` utility aliases so existing borders and surfaces render.
+- Added `optimizePackageImports` for `lucide-react`.
+- Replaced the outdated homepage note that said accounts were not open.
+
+**Checks**
+- `vitest run tests/unit/design-tokens.test.ts`: 13 passed
+- `tsc --noEmit`: passed
+- `eslint src`: passed after fixing the mobile menu state effect
+- Browser: home, login, and opportunities loaded with the new palette. Dashboard was not viewed while signed in because the browser session was signed out.
+
+---
+
 ## 2026-12-17 — Fix privacy settings load and AI credit errors
 
 **Summary**

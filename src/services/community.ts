@@ -8,6 +8,7 @@ import {
   type ReportInput,
 } from "@/lib/validations/community";
 import { recordAuditEvent } from "@/services/audit";
+import { writeOwnProfileSettings } from "@/services/profile-settings";
 
 export async function loadCommunityOverview(supabase: SupabaseClient, userId: string) {
   const [{ data: connections }, { data: teams }, { data: communities }, { data: settings }] =
@@ -96,15 +97,11 @@ export async function updateCommunityPrivacy(
   actorId: string,
   input: CommunityPrivacyInput,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  const { error } = await supabase.from("profile_settings").upsert(
-    {
-      user_id: actorId,
-      discoverable_collaborator: input.discoverableCollaborator,
-      discoverable_mentor: input.discoverableMentor,
-      discoverable_cofounder: input.discoverableCofounder,
-    },
-    { onConflict: "user_id" },
-  );
+  const { error } = await writeOwnProfileSettings(supabase, actorId, {
+    discoverable_collaborator: input.discoverableCollaborator,
+    discoverable_mentor: input.discoverableMentor,
+    discoverable_cofounder: input.discoverableCofounder,
+  });
 
   if (error) return { ok: false, message: "Could not update community privacy settings." };
   return { ok: true };

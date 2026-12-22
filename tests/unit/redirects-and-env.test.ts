@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { safeNextPath } from "@/lib/auth/redirects";
-import { isSecretSupabaseKey, jwtRoleClaim, parsePublicSupabaseEnv } from "@/lib/env/public";
+import { isSecretSupabaseKey, jwtRoleClaim, parsePublicSupabaseEnv, parseSiteOrigin } from "@/lib/env/public";
+
+describe("site origin for confirmation and recovery links", () => {
+  it.each(["http://localhost:3000", "https://localhost", "https://127.0.0.1",
+    "https://[::1]", "http://hire.example", "https://hire.example/path",
+    "https://hire.example/?redirect=other", "https://user:pass@hire.example", "file:///tmp"])(
+    "rejects an unsafe production origin %s", (origin) => {
+      expect(() => parseSiteOrigin(origin, true)).toThrow(/NEXT_PUBLIC_SITE_URL/);
+    },
+  );
+  it("normalizes HTTPS origins and keeps local development working", () => {
+    expect(parseSiteOrigin("https://hire.example/", true)).toBe("https://hire.example");
+    expect(parseSiteOrigin("http://localhost:3000", false)).toBe("http://localhost:3000");
+  });
+});
 
 describe("safeNextPath", () => {
   it.each([

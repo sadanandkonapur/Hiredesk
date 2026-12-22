@@ -38,6 +38,20 @@ function logFailure(event: string, error: { code?: string; name?: string } | nul
 const SELECT_OPP =
   "id, kind, title, summary, description, status, work_mode, locations, experience_min_years, experience_max_years, compensation_text, deadline, published_at, is_sample";
 
+// Apply eligibility before counting or paginating, including for admins and recruiters
+// whose RLS policies also allow them to read drafts and closed postings.
+function openOpportunities(supabase: SupabaseClient, count = false) {
+  const now = new Date().toISOString();
+  return supabase
+    .from("opportunities")
+    .select(SELECT_OPP, count ? { count: "exact" } : {})
+    .eq("status", "published")
+    .eq("is_sample", false)
+    .not("organization_id", "is", null)
+    .lte("published_at", now)
+    .or(`deadline.is.null,deadline.gte.${now.slice(0, 10)}`);
+}
+
 export async function loadPublishedOpportunities(
   supabase: SupabaseClient,
   filters: OpportunityFilters = {},
@@ -46,11 +60,9 @@ export async function loadPublishedOpportunities(
   const from = (page - 1) * OPPORTUNITIES_PAGE_SIZE;
   const to = from + OPPORTUNITIES_PAGE_SIZE - 1;
 
-  let query = supabase
-    .from("opportunities")
-    .select(SELECT_OPP, { count: "exact" })
-    .eq("status", "published")
+  let query = openOpportunities(supabase, true)
     .order("published_at", { ascending: false })
+    .order("id")
     .range(from, to);
 
   if (filters.q && filters.q.trim()) {
@@ -88,9 +100,7 @@ export async function loadOpportunityById(
   supabase: SupabaseClient,
   id: string,
 ): Promise<OpportunityRow | null> {
-  const { data, error } = await supabase
-    .from("opportunities")
-    .select(SELECT_OPP)
+  const { data, error } = await openOpportunities(supabase)
     .eq("id", id)
     .maybeSingle();
   if (error) {
@@ -100,14 +110,28 @@ export async function loadOpportunityById(
   return (data as OpportunityRow | null) ?? null;
 }
 
+function openSavedOpportunities(
+  supabase: SupabaseClient,
+  userId: string,
+  fields: "id" | typeof SELECT_OPP,
+) {
+  const now = new Date().toISOString();
+  return supabase
+    .from("saved_opportunities")
+    .select(`opportunity_id, opportunities!inner ( ${fields} )`)
+    .eq("user_id", userId)
+    .eq("opportunities.status", "published")
+    .eq("opportunities.is_sample", false)
+    .not("opportunities.organization_id", "is", null)
+    .lte("opportunities.published_at", now)
+    .or(`deadline.is.null,deadline.gte.${now.slice(0, 10)}`, { referencedTable: "opportunities" });
+}
+
 export async function loadSavedOpportunityIds(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<string[] | null> {
-  const { data, error } = await supabase
-    .from("saved_opportunities")
-    .select("opportunity_id")
-    .eq("user_id", userId);
+  const { data, error } = await openSavedOpportunities(supabase, userId, "id");
   if (error) {
     logFailure("saved_opportunities.ids_failed", error);
     return null;
@@ -119,10 +143,7 @@ export async function loadSavedOpportunities(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<OpportunityRow[] | null> {
-  const { data, error } = await supabase
-    .from("saved_opportunities")
-    .select(`opportunity_id, opportunities ( ${SELECT_OPP} )`)
-    .eq("user_id", userId)
+  const { data, error } = await openSavedOpportunities(supabase, userId, SELECT_OPP)
     .order("created_at", { ascending: false });
   if (error) {
     logFailure("saved_opportunities.load_failed", error);
@@ -162,6 +183,8 @@ export async function toggleSavedOpportunity(
     }
     return { ok: true, saved: false };
   }
+
+  if (!(await loadOpportunityById(supabase, opportunityId))) return { ok: false };
 
   const { error } = await supabase
     .from("saved_opportunities")

@@ -16,16 +16,18 @@ Inspiration: Linear, Stripe, Notion, Vercel, enterprise SaaS. No copied branding
 
 | Token | Purpose | Proposed value | Contrast notes |
 | --- | --- | --- | --- |
-| `--background` | Page background | `#FFFFFF` | Base |
-| `--surface-muted` | Section backgrounds | `#F6F7F9` | Neutral soft background |
-| `--surface-raised` | Cards | `#FFFFFF` with border | |
-| `--border` | Subtle borders and dividers | `#E3E7ED` | Decorative only. 1.24:1 on white, so never the only outline of a control. |
-| `--border-control` | Outline of interactive controls (secondary buttons, inputs) | `#64748B` | 4.76:1 on white. Required 3:1 (WCAG 1.4.11). |
-| `--foreground` | Body text | `#0F172A` | Verify ≥ 4.5:1 on background in Phase 1 |
-| `--foreground-muted` | Secondary text | `#475569` | Verify ≥ 4.5:1 on background |
-| `--brand-navy` | Headings, primary surfaces, sidebar | `#0B1F3A` | |
-| `--accent` | Primary action, links, focus | `#1D4ED8` (electric blue) | Verify text and button contrast with white |
-| `--accent-hover` | Hover state | `#1E40AF` | |
+| `--background` | Page background | `#F2E6D6` (Warm Sand) | Base |
+| `--surface-muted` | Section backgrounds | `#E9DCC9` | Soft sand |
+| `--surface-raised` | Cards | `#FFF9F1` with border | |
+| `--border` | Subtle borders and dividers | `#D9CBB6` | Decorative only |
+| `--border-control` | Outline of interactive controls (secondary buttons, inputs) | `#3D524E` | Required 3:1 (WCAG 1.4.11) |
+| `--foreground` | Body text | `#0F3D3A` (Deep Forest) | ≥ 4.5:1 on background |
+| `--foreground-muted` | Secondary text | `#3D524E` | ≥ 4.5:1 on background |
+| `--brand-navy` | Headings, primary surfaces, sidebar | `#0F3D3A` (Deep Forest) | |
+| `--accent` | Links and focus | `#0F3D3A` (Deep Forest) | ≥ 4.5:1 on background |
+| `--accent-hover` | Hover state | `#0C332F` | |
+| `--gold` | Primary buttons and highlights | `#F4B13B` (Golden Hour) | Text on gold uses Deep Forest |
+| `--terracotta` | Accent cards | `#E0745E` (Terracotta Clay) | Text on clay uses `#1F1A17` |
 | `--success` | Success states | `#047857` (emerald) | Verify on white and on success tint |
 | `--warning` | Warning states | `#B45309` (amber) | Verify on white. Do not use as text on tint without checking. |
 | `--danger` | Error and destructive | `#B91C1C` (red) | Verify on white |
@@ -35,27 +37,18 @@ Tints for status badges use light backgrounds (for example, `success-50`) with t
 
 Dark mode is out of scope for v1. The token structure allows adding it later.
 
-### Measured contrast (Phase 1)
+### Measured contrast
 
-Ratios computed with the WCAG 2.x relative-luminance formula and checked in `tests/unit/design-tokens.test.ts`.
+Ratios are computed with the WCAG 2.x relative-luminance formula and checked in `tests/unit/design-tokens.test.ts`. The palette was updated on 2026-12-21 to Deep Forest, Golden Hour, Terracotta Clay, and Warm Sand. Golden Hour is used as a button background with Deep Forest text, because light text on that gold fails contrast. Terracotta cards use `#1F1A17` text.
 
 | Pair | Ratio | Required | Result |
 | --- | --- | --- | --- |
-| Body text on background | 17.85:1 | 4.5:1 | Pass |
-| Muted text on background | 7.58:1 | 4.5:1 | Pass |
-| Muted text on surface-muted | 7.07:1 | 4.5:1 | Pass |
-| Body text on surface-muted | 16.65:1 | 4.5:1 | Pass |
-| White on accent (primary button) | 6.70:1 | 4.5:1 | Pass |
-| White on accent-hover | 8.72:1 | 4.5:1 | Pass |
-| Accent text (links, labels) on background | 6.70:1 | 4.5:1 | Pass |
-| Accent on accent-subtle | 6.16:1 | 4.5:1 | Pass |
-| Navy headings on background | 16.52:1 | 4.5:1 | Pass |
-| Success text on background | 5.48:1 | 4.5:1 | Pass |
-| Warning text on background | 5.02:1 | 4.5:1 | Pass |
-| Danger text on background | 6.47:1 | 4.5:1 | Pass |
-| Control border on background | 4.76:1 | 3:1 | Pass |
-| Focus ring on background | 6.70:1 | 3:1 | Pass |
-| Subtle border on background | 1.24:1 | n/a | Decorative only |
+| Body text on background | 9.76:1 | 4.5:1 | Pass |
+| Muted text on background | 6.78:1 | 4.5:1 | Pass |
+| Deep Forest on Golden Hour | 6.40:1 | 4.5:1 | Pass |
+| `#1F1A17` on Terracotta Clay | 5.61:1 | 4.5:1 | Pass |
+| Golden Hour on Deep Forest | 6.40:1 | 4.5:1 | Pass |
+| Warm Sand on Deep Forest | 9.76:1 | 4.5:1 | Pass |
 
 Note: warning and success tints (`*-subtle`) are not yet paired with text in a component. Each new pairing must be added to the test before use.
 

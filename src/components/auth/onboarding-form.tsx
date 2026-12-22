@@ -5,20 +5,20 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { completeOnboardingAction, type ActionResult } from "@/features/auth/actions";
-import { onboardingSchema, type OnboardingInput } from "@/lib/validations/auth";
+import { onboardingSchema, type OnboardingInput, type PrimaryRole } from "@/lib/validations/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 import { applyServerFieldErrors } from "@/components/auth/register-form";
 
-export function OnboardingForm({ defaultName }: { defaultName: string }) {
+export function OnboardingForm({ defaultName, defaultRole }: { defaultName: string; defaultRole: PrimaryRole }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult | null>(null);
 
   const form = useForm<OnboardingInput>({
     resolver: zodResolver(onboardingSchema),
-    defaultValues: { fullName: defaultName, headline: "", primaryRole: "individual" },
+    defaultValues: { fullName: defaultName, headline: "", primaryRole: defaultRole },
   });
   const { register, handleSubmit, formState, setError } = form;
 

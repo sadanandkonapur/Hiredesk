@@ -21,10 +21,11 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createServerSupabaseClient();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const flowId = request.nextUrl.searchParams.get("sb_flow_id");
+  const { error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
 
   if (error) {
-    console.error("auth_callback_failed", { code: error.code ?? "unknown" });
+    console.error(JSON.stringify({ event: "auth_callback_failed", code: error.code ?? error.name }));
     return NextResponse.redirect(new URL("/login?error=link", siteUrl));
   }
 

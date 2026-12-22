@@ -66,14 +66,7 @@ export default async function OpportunityDetailPage({
       <article className="space-y-4 rounded-lg border border-border-subtle bg-surface-raised p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold text-foreground">{opp.title}</h1>
-              {opp.is_sample && (
-                <span className="rounded-full border border-border-subtle bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground-muted">
-                  Sample
-                </span>
-              )}
-            </div>
+            <h1 className="text-2xl font-semibold text-foreground">{opp.title}</h1>
             <p className="mt-1 text-sm text-foreground-muted">
               {OPPORTUNITY_KIND_LABELS[opp.kind]} · {WORK_MODE_LABELS[opp.work_mode]}
               {opp.locations.length > 0 ? ` · ${opp.locations.join(", ")}` : ""}

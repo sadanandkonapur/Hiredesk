@@ -8,27 +8,33 @@
  */
 
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --surface-muted: #f6f7f9;
-  --surface-raised: #ffffff;
-  --foreground-muted: #475569;
-  --border: #e3e7ed;
+  /* Palette from the Deep Forest / Golden Hour / Terracotta Clay / Warm Sand reference. */
+  --background: #f2e6d6;
+  --foreground: #0f3d3a;
+  --surface-muted: #e9dcc9;
+  --surface-raised: #fff9f1;
+  --foreground-muted: #3d524e;
+  --border: #d9cbb6;
   /* Outline of interactive controls. Needs 3:1 against its background (WCAG 1.4.11). */
-  --border-control: #64748b;
-  --brand-navy: #0b1f3a;
-  --brand-navy-foreground: #ffffff;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-foreground: #ffffff;
-  --accent-subtle: #eff6ff;
-  --success: #047857;
-  --success-subtle: #ecfdf5;
-  --warning: #b45309;
-  --warning-subtle: #fffbeb;
-  --danger: #b91c1c;
-  --danger-subtle: #fef2f2;
-  --focus-ring: #1d4ed8;
+  --border-control: #3d524e;
+  --brand-navy: #0f3d3a;
+  --brand-navy-foreground: #f2e6d6;
+  --accent: #0f3d3a;
+  --accent-hover: #0c332f;
+  --accent-foreground: #f2e6d6;
+  --accent-subtle: #e9dcc9;
+  --gold: #f4b13b;
+  --gold-hover: #e8a832;
+  --gold-foreground: #0f3d3a;
+  --terracotta: #e0745e;
+  --terracotta-foreground: #1f1a17;
+  --success: #0f5c45;
+  --success-subtle: #e4f3eb;
+  --warning: #8a4b16;
+  --warning-subtle: #fbeed2;
+  --danger: #9b2c1f;
+  --danger-subtle: #fbe4df;
+  --focus-ring: #0f3d3a;
 }
 
 @theme inline {
@@ -40,7 +46,9 @@
   --color-surface-raised: var(--surface-raised);
   --color-foreground-muted: var(--foreground-muted);
   --color-border: var(--border);
+  --color-border-subtle: var(--border);
   --color-border-control: var(--border-control);
+  --color-surface: var(--surface-raised);
   --color-brand-navy: var(--brand-navy);
   --color-brand-navy-foreground: var(--brand-navy-foreground);
   --color-accent: var(--accent);
@@ -54,15 +62,21 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-focus-ring: var(--focus-ring);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-foreground: var(--terracotta-foreground);
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
@@ -70,11 +84,64 @@
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 24px;
+    overflow-x: clip;
+    overflow-wrap: break-word;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  img,
+  video,
+  canvas,
+  svg,
+  iframe,
+  textarea,
+  pre,
+  input,
+  select {
+    max-width: 100%;
+  }
+
+  textarea {
+    font-size: 16px;
+  }
+
+  @media (min-width: 768px) {
+    textarea {
+      font-size: 0.875rem;
+    }
   }
 
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  @media print {
+    body * {
+      visibility: hidden;
+    }
+
+    .latex-print-area,
+    .latex-print-area * {
+      visibility: visible;
+    }
+
+    .latex-print-area {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      border: 0;
+      box-shadow: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

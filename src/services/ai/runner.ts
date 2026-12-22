@@ -95,9 +95,13 @@ export async function runAiFeature<T>(params: {
     runId = (created?.id as string) ?? null;
   }
 
+  const jsonSchema = params.schema.toJSONSchema() as Record<string, unknown>;
+  delete jsonSchema.$schema;
+
   const response = await provider.completeJson({
     system: prompt.system,
     user: wrapUntrustedData(params.inputLabel, params.input),
+    jsonSchema,
   });
 
   if (response.kind === "unavailable") {

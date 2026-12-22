@@ -9,8 +9,12 @@ Users can register, verify email, log in, log out, recover their password, choos
 ## Prerequisites
 
 - Supabase project created. URL and anon key in `.env.local`. Service-role key in server environment only.
-- Auth email configured. Supabase default sender is acceptable for development.
-- Redirect URLs configured for local and production hosts.
+- Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase Auth before public registration. The built-in sender is restricted to project team addresses and has a low shared hourly quota. Keep email confirmation enabled. Verify the sending domain and test delivery to a non-team inbox before release.
+- Set `NEXT_PUBLIC_SITE_URL` to the deployed HTTPS origin in production. Allow the confirmation and reset callbacks for that origin in Supabase URL Configuration. Keep localhost for development only.
+
+### Diagnosing signup failures
+
+Check the server’s `signup_failed` event and the project’s Auth logs. `over_email_send_rate_limit` points to email delivery limits. Check SMTP settings, delivery logs and the project email quota. `email_address_not_authorized` indicates that the default sender cannot deliver to the recipient. For `over_request_rate_limit`, check repeated submissions and [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits). A client cooldown helps avoid repeats and cannot reset a project quota.
 
 ## In scope
 

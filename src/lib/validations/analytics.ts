@@ -71,10 +71,8 @@ export function escapeHtml(input: string): string {
 }
 
 export const SCHEDULED_JOB_NAMES = [
-  "daily_profile_snapshot",
   "expired_invitations",
   "deadline_closure",
-  "notification_digest",
   "retention_cleanup",
 ] as const;
 

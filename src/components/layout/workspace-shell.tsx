@@ -50,13 +50,13 @@ export function WorkspaceShell({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[80rem] flex-1">
+      <div className="mx-auto flex w-full min-w-0 max-w-[80rem] flex-1 flex-col lg:flex-row">
         <WorkspaceNav nav={nav} />
         <div className="flex min-w-0 flex-1 flex-col">
           <main
             id="main-content"
             tabIndex={-1}
-            className="flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8"
+            className="min-w-0 flex-1 px-4 py-5 sm:py-6 md:px-6 md:py-8 lg:px-8"
           >
             {children}
           </main>

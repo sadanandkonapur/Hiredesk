@@ -27,15 +27,19 @@ import {
 
 export type ActionResult =
   | { status: "ok"; message: string; redirectTo?: string }
-  | { status: "error"; message: string; fieldErrors?: Record<string, string> };
+  | { status: "error"; message: string; fieldErrors?: Record<string, string>; retryAfterSeconds?: number };
 
 const GENERIC_ERROR = "Something went wrong. Try again.";
-const RATE_LIMITED = "Too many attempts. Wait a few minutes and try again.";
+const CHECK_EMAIL = {
+  status: "ok",
+  message: "Check your email to confirm your address. Then return here to log in.",
+  redirectTo: "/verify-email",
+} as const;
 const UNAVAILABLE = "This service is not available right now. Try again later.";
 const NEUTRAL_RESET =
-  "If an account exists for that email, we will send password reset instructions. Check your inbox.";
+  "If an account exists for that email, check your inbox and spam folder for reset instructions. Delivery may be delayed.";
 const NEUTRAL_RESEND =
-  "If that address needs confirmation, we will send a new email. Check your inbox.";
+  "If that address needs confirmation, check your inbox and spam folder for the latest link. Delivery may be delayed.";
 
 function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
   const fieldErrors: Record<string, string> = {};
@@ -54,8 +58,36 @@ function invalidInput(error: z.ZodError): ActionResult {
   };
 }
 
-function isRateLimit(code: string | undefined): boolean {
-  return code === "over_request_rate_limit" || code === "over_email_send_rate_limit";
+function authAttempt() {
+  let retryAfterSeconds = 60;
+  const client = createServerSupabaseClient({
+    onAuthRateLimit(header) {
+      if (!header) return;
+      const seconds = /^\d+$/.test(header)
+        ? Number(header)
+        : Math.ceil((Date.parse(header) - Date.now()) / 1000);
+      if (Number.isSafeInteger(seconds) && seconds > 0) retryAfterSeconds = seconds;
+    },
+  });
+  function rateLimit(error: { code?: string; status?: number }): ActionResult | null {
+    if (error.code === "over_email_send_rate_limit") {
+      return {
+        status: "error",
+        message: "Confirmation emails are temporarily limited. Check your inbox and spam folder for an earlier link. If none arrived, try again later.",
+        retryAfterSeconds,
+      };
+    }
+    if (error.code === "over_request_rate_limit" || error.status === 429) {
+      return { status: "error", message: "Too many requests. Please wait before trying again.", retryAfterSeconds };
+    }
+    return null;
+  }
+  return { client, rateLimit };
+}
+
+function logAuthFailure(event: string, error: { code?: string; status?: number }) {
+  // Next's dev log collapses object arguments to {}. Never log the provider message or address.
+  console.error(JSON.stringify({ event, code: error.code ?? "unknown", status: error.status }));
 }
 
 /** Creates a new account. Consent and profile are written by the signup trigger, in the same transaction. */
@@ -66,7 +98,8 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
   const { fullName, email, password, primaryRole } = parsed.data;
 
   try {
-    const supabase = await createServerSupabaseClient();
+    const attempt = authAttempt();
+    const supabase = await attempt.client;
     const siteUrl = getSiteUrl();
 
     const { data, error } = await supabase.auth.signUp({
@@ -83,7 +116,9 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
     });
 
     if (error) {
-      console.error("signup_failed", { code: error.code ?? "unknown" });
+      logAuthFailure("signup_failed", error);
+      const limited = attempt.rateLimit(error);
+      if (limited) return limited;
       if (error.code === "weak_password") {
         return {
           status: "error",
@@ -91,19 +126,19 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
           fieldErrors: { password: "Choose a stronger password." },
         };
       }
-      if (isRateLimit(error.code)) return { status: "error", message: RATE_LIMITED };
+      if (error.code === "email_address_not_authorized") {
+        return { status: "error", message: "Email delivery is unavailable for this address. Please contact support." };
+      }
+      if (error.code === "email_address_invalid") {
+        return { status: "error", message: "Check your email address.", fieldErrors: { email: "Use a valid email address that can receive mail." } };
+      }
       // Auth misconfiguration (Email provider off, or "Allow new users to sign up" off).
       if (error.code === "email_provider_disabled" || error.code === "signup_disabled") {
         return { status: "error", message: UNAVAILABLE };
       }
       // Newer Auth returns an error for an existing email instead of an empty identities list.
       // Keep the response neutral so the form never confirms that the address is registered.
-      if (error.code === "user_already_exists") {
-        return {
-          status: "ok",
-          message: "Check your email to confirm your address. Then return here to log in.",
-        };
-      }
+      if (error.code === "user_already_exists" || error.code === "email_exists") return CHECK_EMAIL;
       return { status: "error", message: "We could not create your account. Try again." };
     }
 
@@ -125,10 +160,7 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
       return { status: "ok", message: "Your account is ready.", redirectTo: "/onboarding" };
     }
 
-    return {
-      status: "ok",
-      message: "Check your email to confirm your address. Then return here to log in.",
-    };
+    return CHECK_EMAIL;
   } catch (error) {
     console.error("signup_unavailable", { code: error instanceof Error ? error.name : "unknown" });
     return { status: "error", message: "Accounts are not available right now. Try again later." };
@@ -144,14 +176,15 @@ export async function signInAction(
   if (!parsed.success) return invalidInput(parsed.error);
 
   try {
-    const supabase = await createServerSupabaseClient();
+    const attempt = authAttempt();
+    const supabase = await attempt.client;
     const { data, error } = await supabase.auth.signInWithPassword({
       email: parsed.data.email.toLowerCase(),
       password: parsed.data.password,
     });
 
     if (error) {
-      console.error("signin_failed", { code: error.code ?? "unknown" });
+      logAuthFailure("signin_failed", error);
       if (error.code === "email_not_confirmed") {
         return {
           status: "ok",
@@ -159,7 +192,8 @@ export async function signInAction(
           redirectTo: "/verify-email",
         };
       }
-      if (isRateLimit(error.code)) return { status: "error", message: RATE_LIMITED };
+      const limited = attempt.rateLimit(error);
+      if (limited) return limited;
       if (error.code === "email_provider_disabled" || error.code === "signup_disabled") {
         return { status: "error", message: UNAVAILABLE };
       }
@@ -227,7 +261,7 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
       redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
     });
     // Rate-limit errors are not shown differently either: the limit may apply only to some addresses.
-    if (error) console.error("reset_request_failed", { code: error.code ?? "unknown" });
+    if (error) logAuthFailure("reset_request_failed", error);
   } catch (error) {
     console.error("reset_request_failed", { code: error instanceof Error ? error.name : "unknown" });
   }
@@ -316,7 +350,7 @@ export async function resendVerificationAction(input: unknown): Promise<ActionRe
       email: parsed.data.email.toLowerCase(),
       options: { emailRedirectTo: `${siteUrl}/auth/callback?next=/onboarding` },
     });
-    if (error) console.error("resend_failed", { code: error.code ?? "unknown" });
+    if (error) logAuthFailure("resend_failed", error);
   } catch (error) {
     console.error("resend_failed", { code: error instanceof Error ? error.name : "unknown" });
   }

@@ -31,7 +31,6 @@ export default async function IndividualLayout({ children }: { children: ReactNo
         { label: "Profile", href: "/profile" },
         { label: "Skills & Projects", href: "/skills" },
         { label: "Resumes", href: "/resumes" },
-        { label: "Passport", href: "/evidence" },
         { label: "Portfolio", href: "/portfolio" },
         { label: "Applications", href: "/applications" },
         { label: "AI Career Twin", href: "/career-twin" },

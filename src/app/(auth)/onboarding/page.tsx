@@ -39,7 +39,7 @@ export default async function OnboardingPage() {
         title="Set up your profile"
         description="Tell us your name and how you are joining. You can change these later."
       />
-      <OnboardingForm defaultName={snapshot.fullName ?? ""} />
+      <OnboardingForm defaultName={snapshot.fullName ?? ""} defaultRole={profile.primaryRole} />
     </div>
   );
 }

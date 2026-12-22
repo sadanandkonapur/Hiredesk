@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -25,8 +25,11 @@ vi.mock("@/features/auth/actions", () => ({
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { RegisterForm } from "@/components/auth/register-form";
+import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
+import { OnboardingForm } from "@/components/auth/onboarding-form";
 
 beforeEach(() => {
+  sessionStorage.clear();
   mocks.push.mockReset();
   mocks.signUpAction.mockReset();
   mocks.signInAction.mockReset();
@@ -34,6 +37,13 @@ beforeEach(() => {
 });
 
 describe("RegisterForm", () => {
+  it("preserves a recruiter’s role from registration through onboarding", () => {
+    const { unmount } = render(<RegisterForm initialRole="recruiter" />);
+    expect(screen.getByRole("radio", { name: /recruiter/i })).toBeChecked();
+    unmount();
+    render(<OnboardingForm defaultRole="recruiter" defaultName="Ravi" />);
+    expect(screen.getByRole("radio", { name: /recruiter/i })).toBeChecked();
+  });
   it("shows a message for every empty required field and sends nothing to the server", async () => {
     const user = userEvent.setup();
     render(<RegisterForm />);
@@ -62,10 +72,11 @@ describe("RegisterForm", () => {
     expect(screen.getByRole("link", { name: "privacy notice" })).toHaveAttribute("href", "/privacy");
   });
 
-  it("submits valid values and shows the server confirmation message", async () => {
+  it("moves to verification and prevents immediate resends after registration", async () => {
     mocks.signUpAction.mockResolvedValueOnce({
       status: "ok",
       message: "Check your email to confirm your address. Then return here to log in.",
+      redirectTo: "/verify-email",
     });
     const user = userEvent.setup();
     render(<RegisterForm />);
@@ -84,7 +95,29 @@ describe("RegisterForm", () => {
       acceptedPrivacy: true,
     });
     expect(await screen.findByText(/Check your email to confirm/)).toBeInTheDocument();
-    expect(mocks.push).not.toHaveBeenCalled();
+    expect(mocks.push).toHaveBeenCalledWith("/verify-email");
+    render(<ResendVerificationForm />);
+    expect(await screen.findByRole("button", { name: /Send again in/ })).toBeDisabled();
+    expect(JSON.stringify(sessionStorage)).not.toContain("asha@example.com");
+  });
+
+  it("keeps signup throttling across a remount without blocking password login", async () => {
+    mocks.signUpAction.mockResolvedValueOnce({
+      status: "error", message: "Confirmation emails are temporarily limited.", retryAfterSeconds: 85,
+    });
+    const user = userEvent.setup();
+    const view = render(<RegisterForm />);
+    await user.type(screen.getByLabelText("Full name"), "Asha Rao");
+    await user.type(screen.getByLabelText("Email"), "asha@example.com");
+    await user.type(screen.getByLabelText("Password"), "correct horse battery");
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("button", { name: "Try again in 85s" })).toBeDisabled();
+    view.unmount();
+    render(<RegisterForm />);
+    expect(await screen.findByRole("button", { name: /Try again in/ })).toBeDisabled();
+    render(<LoginForm />);
+    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
   });
 
   it("places a server field error on the matching input", async () => {
@@ -107,6 +140,36 @@ describe("RegisterForm", () => {
 });
 
 describe("LoginForm", () => {
+  it("can reveal and hide the password without submitting it", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm />);
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
+    expect(mocks.signInAction).not.toHaveBeenCalled();
+  });
+  it("sends only one request for concurrent submits and permits a retry on invalid credentials", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LoginForm />);
+    await user.type(screen.getByLabelText("Email"), "asha@example.com");
+    await user.type(screen.getByLabelText("Password"), "wrong-password-here");
+    let finish!: () => void;
+    mocks.signInAction.mockReturnValueOnce(new Promise((resolve) => {
+      finish = () => resolve({ status: "error", message: "Incorrect credentials" });
+    }));
+    const form = container.querySelector("form")!;
+    await act(async () => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    expect(mocks.signInAction).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
+  });
+
   it("shows the generic error from the server in an alert", async () => {
     mocks.signInAction.mockResolvedValueOnce({
       status: "error",

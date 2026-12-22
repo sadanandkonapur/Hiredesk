@@ -11,7 +11,7 @@ export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
     <header className="flex flex-col gap-4 border-b border-border pb-6 md:pb-8 xl:flex-row xl:items-end xl:justify-between">
       <div className="min-w-0 max-w-2xl">
-        <h1 className="text-[1.875rem] leading-9 font-semibold tracking-tight text-brand-navy">
+        <h1 className="text-2xl leading-8 font-semibold tracking-tight text-brand-navy sm:text-[1.875rem] sm:leading-9">
           {title}
         </h1>
         {description ? (

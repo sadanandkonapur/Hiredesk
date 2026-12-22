@@ -125,7 +125,7 @@ The exact retention periods are decided before Phase 3 and recorded in `SECURITY
 ## 6. Seed data
 
 - Skills catalog: a curated list, marked as system data.
-- Sample opportunities: created with `is_sample = true`, shown with a Sample label.
+- The live opportunities migration closes legacy samples and prevents republishing them. Public reads, saves and applications require an open listing from a verified organization. Deadlines include the full UTC date.
 - Test users: created by a script for development only. Passwords are not committed.
 - Seed does not create real personal data.
 

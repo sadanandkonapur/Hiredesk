@@ -1,5 +1,15 @@
 # HireDesk — Operational Runbook
 
+## Release checks
+
+1. Select the production Supabase project and verify a backup before migration. Compare its migration history with `supabase/migrations` and apply only pending migrations in timestamp order. Include `20261221150000_latex_documents.sql` and `20261221160000_live_opportunities.sql`. Keep preview deployments on a separate test database.
+2. Configure the hosting project with the Next.js preset, Node 24, `npm ci` and `npm run build`. Set the three `NEXT_PUBLIC_*` variables and the server-only service key from `.env.example`. Use one public HTTPS origin for `NEXT_PUBLIC_SITE_URL` and Supabase Auth's Site URL. Rebuild after changing public variables.
+3. In Supabase Auth, allow the production origin's `/auth/callback?next=/onboarding` and `/auth/callback?next=/reset-password` URLs. Enable email signup and confirmation. Configure a verified sender through [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) or a Send Email hook. Check rate limits and disable link tracking that rewrites one-time URLs.
+4. In a protected release shell, run `npm run check:production`. Shell variables take precedence over `.env.local`. An optional temporary `SUPABASE_ACCESS_TOKEN` permits a read-only check of the hosted project's Auth configuration. Keep this management token out of the app and its deployment variables. Without it, manually verify the reported Auth checks in the dashboard.
+5. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm audit --omit=dev` and `npm run build`. Use a test project for any fixture-writing RLS and end-to-end tests. Review the privacy notice, providers, retention and contact information before inviting users.
+6. Check the deployed `/api/health` endpoint, public job search and protected redirects. Use a non-team test inbox to confirm signup, follow the latest link in the same browser, complete onboarding, sign out, sign in and reset the password. Repeat with a recruiter and verify their workspace. Confirm the email links stay on the intended host.
+7. Configure authenticated daily calls for `deadline_closure`, `expired_invitations` and `retention_cleanup` once retention is approved. Set a strong random `CRON_SECRET` on the scheduler and host. Vercel Cron uses GET with a bearer token. Monitor the recorded job results. Retention cleanup removes analytics older than 90 days and detached applications past their deletion date.
+
 ## 1. Failed Background Jobs (`/api/cron/[job]`)
 1. Inspect `public.job_runs` where `status = 'failed'` or `status = 'running'` for more than 15 minutes.
 2. Check `error_code` (never contains PII).

@@ -71,12 +71,20 @@ export function getPublicSupabaseEnv(): PublicSupabaseEnv {
  * Public origin used to build links in auth emails. Taken from configuration,
  * never from the request Host header, so a crafted request cannot change the link target.
  */
-export function getSiteUrl(): string {
-  const result = z
-    .url({ error: "NEXT_PUBLIC_SITE_URL is missing or is not a valid URL." })
-    .safeParse(process.env.NEXT_PUBLIC_SITE_URL);
-  if (!result.success) {
-    throw new Error(result.error.issues[0]?.message ?? "NEXT_PUBLIC_SITE_URL is invalid.");
+export function parseSiteOrigin(value: string | undefined, production: boolean): string {
+  const raw = value?.trim();
+  const url = raw && URL.canParse(raw) ? new URL(raw) : null;
+  if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+      url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("NEXT_PUBLIC_SITE_URL must be a site origin without a path, credentials or query.");
   }
-  return result.data.replace(/\/+$/, "");
+  if (production && (url.protocol !== "https:" ||
+      /(^|\.)localhost\.?$|^127\.|^0\.0\.0\.0$|^\[::1\]$/i.test(url.hostname))) {
+    throw new Error("Set NEXT_PUBLIC_SITE_URL to the public HTTPS origin before deploying.");
+  }
+  return url.origin;
+}
+
+export function getSiteUrl(): string {
+  return parseSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, process.env.VERCEL_ENV === "production");
 }

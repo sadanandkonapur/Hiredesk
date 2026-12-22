@@ -97,7 +97,7 @@ export function PrivacySettingsSection({
         </h2>
         <p className="mt-1 text-sm text-foreground-muted">
           All discovery flags default to off. You control whether your profile can be viewed
-          publicly or found in future recruiter and collaborator searches.
+          publicly or found by recruiters and collaborators.
         </p>
         <form onSubmit={handleSavePrivacy} className="mt-4 space-y-3">
           <label className="flex items-center gap-2 text-sm text-foreground">
@@ -114,7 +114,7 @@ export function PrivacySettingsSection({
               checked={discoverableForRecruiters}
               onChange={(e) => setDiscoverableForRecruiters(e.target.checked)}
             />
-            Discoverable by recruiters (when recruiter search launches)
+            Discoverable by recruiters
           </label>
           <label className="flex items-center gap-2 text-sm text-foreground">
             <input
@@ -122,7 +122,7 @@ export function PrivacySettingsSection({
               checked={discoverableForCollaborators}
               onChange={(e) => setDiscoverableForCollaborators(e.target.checked)}
             />
-            Discoverable by collaborators (when community features launch)
+            Discoverable by collaborators
           </label>
           <div className="pt-2">
             <Button type="submit" disabled={pending}>

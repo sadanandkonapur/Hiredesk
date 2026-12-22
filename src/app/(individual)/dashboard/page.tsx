@@ -11,7 +11,6 @@ import { computeCompletion } from "@/lib/profile/completion";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { loadMyApplications } from "@/services/applications";
-import { loadEvidenceList } from "@/services/evidence";
 import { loadSavedOpportunityIds } from "@/services/opportunities";
 import { loadPortfolioSettings } from "@/services/portfolio";
 import {
@@ -35,12 +34,11 @@ export default async function DashboardPage() {
   if (!userId) return null;
 
   const supabase = await createServerSupabaseClient();
-  const [profile, educations, experiences, evidence, resumes, portfolio, applications, savedIds] =
+  const [profile, educations, experiences, resumes, portfolio, applications, savedIds] =
     await Promise.all([
       loadProfileDetails(supabase, userId),
       loadEducations(supabase, userId),
       loadWorkExperiences(supabase, userId),
-      loadEvidenceList(supabase, userId),
       loadResumes(supabase, userId),
       loadPortfolioSettings(supabase, userId),
       loadMyApplications(supabase, userId),
@@ -51,7 +49,6 @@ export default async function DashboardPage() {
     !profile ||
     !educations ||
     !experiences ||
-    !evidence ||
     !resumes ||
     !portfolio ||
     !applications ||
@@ -86,7 +83,6 @@ export default async function DashboardPage() {
       done: completion.completed.length,
       total: completion.completed.length + completion.missing.length,
     },
-    evidence,
     resumes,
     portfolio,
   });
@@ -100,7 +96,7 @@ export default async function DashboardPage() {
     <div className="space-y-8">
       <PageHeader
         title={firstName ? `Welcome, ${firstName}` : "Welcome"}
-        description="Your workspace overview from saved profile, evidence, resumes, and applications."
+        description="Your workspace overview from saved profile, resumes, portfolio, and applications."
         action={
           primaryNext ? (
             <Link href={primaryNext.href} className={cn(buttonVariants({ variant: "primary" }))}>
@@ -116,18 +112,18 @@ export default async function DashboardPage() {
 
       <section
         aria-labelledby="completion-heading"
-        className="rounded-lg border border-border bg-accent-subtle p-5 md:p-6"
+        className="rounded-lg bg-brand-navy p-5 text-brand-navy-foreground shadow-sm md:p-6"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="completion-heading" className="text-base font-semibold text-foreground">
+            <h2 id="completion-heading" className="text-base font-semibold">
               Profile completion
             </h2>
-            <p className="mt-1 text-sm text-foreground-muted">
+            <p className="mt-1 text-sm text-brand-navy-foreground/85">
               {summary.completionDone} of {summary.completionTotal} items filled in
             </p>
           </div>
-          <p className="text-3xl font-semibold tracking-tight text-foreground">
+          <p className="text-3xl font-semibold tracking-tight text-gold">
             {summary.completionPercent}%
           </p>
         </div>
@@ -137,16 +133,16 @@ export default async function DashboardPage() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={summary.completionPercent}
-          className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-surface-raised"
+          className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-brand-navy-foreground/20"
         >
           <div
-            className="h-full rounded-full bg-accent transition-[width]"
+            className="h-full rounded-full bg-gold"
             style={{ width: `${summary.completionPercent}%` }}
           />
         </div>
         <Link
           href="/profile"
-          className="mt-4 inline-flex text-sm font-medium text-accent underline-offset-2 hover:underline"
+          className="mt-4 inline-flex text-sm font-medium text-gold underline-offset-2 hover:underline"
         >
           Continue editing profile
         </Link>
@@ -154,13 +150,7 @@ export default async function DashboardPage() {
 
       <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Proof-of-Work Passport"
-          value={summary.evidence.total}
-          description={`${summary.evidence.verified} verified · ${summary.evidence.link_checked} link checked · ${summary.evidence.unverified} unverified`}
-          href="/evidence"
-          actionLabel="Manage passport"
-        />
-        <StatCard
+          tone="gold"
           label="Resumes"
           value={summary.resumes.count}
           description={
@@ -172,6 +162,7 @@ export default async function DashboardPage() {
           actionLabel="Manage resumes"
         />
         <StatCard
+          tone="clay"
           label="Public portfolio"
           value={summary.portfolio.isPublic ? "Public" : "Private"}
           description={summary.portfolio.handle ? `/p/${summary.portfolio.handle}` : "No handle set"}
@@ -179,6 +170,7 @@ export default async function DashboardPage() {
           actionLabel="Portfolio settings"
         />
         <StatCard
+          tone="sand"
           label="Applications"
           value={applications.length}
           description={`${submittedCount} submitted · ${withdrawnCount} withdrawn · ${savedIds.length} saved`}
@@ -246,7 +238,7 @@ export default async function DashboardPage() {
         <div className="rounded-lg border border-border p-5">
           <h2 className="text-base font-semibold text-foreground">Skills and projects</h2>
           <p className="mt-2 text-sm text-foreground-muted">
-            Keep skills and projects current so evidence and matching stay accurate.
+            Keep skills and projects current for your resume and portfolio.
           </p>
           <Link
             href="/skills"

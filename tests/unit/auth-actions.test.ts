@@ -101,6 +101,17 @@ describe("requestPasswordResetAction: no account enumeration", () => {
 });
 
 describe("signInAction", () => {
+  it("honors the provider's retry delay even on a 429 without a code", async () => {
+    vi.mocked(createServerSupabaseClient).mockImplementationOnce(async (options) => {
+      options?.onAuthRateLimit?.("125");
+      return mocks.supabase as unknown as Awaited<ReturnType<typeof createServerSupabaseClient>>;
+    });
+    mocks.supabase.auth.signInWithPassword.mockResolvedValueOnce({ error: { status: 429 } });
+    const result = await signInAction({ email: "a@example.com", password: "a-password" });
+    expect(result).toMatchObject({ status: "error", retryAfterSeconds: 125 });
+    expect(result.message).toMatch(/too many requests/i);
+  });
+
   it("returns a generic error that does not say which part was wrong", async () => {
     mocks.supabase.auth.signInWithPassword.mockResolvedValueOnce({
       data: { user: null },
@@ -136,6 +147,27 @@ describe("signInAction", () => {
 });
 
 describe("signUpAction", () => {
+  it("distinguishes confirmation quotas from request throttles and logs only the code and status", async () => {
+    mocks.supabase.auth.signUp.mockResolvedValueOnce({
+      error: { code: "over_email_send_rate_limit", status: 429, message: validRegistration.email },
+    });
+    const result = await signUpAction(validRegistration);
+    expect(result).toMatchObject({ status: "error", retryAfterSeconds: 60 });
+    expect(result.message).toMatch(/confirmation emails/i);
+    expect(console.error).toHaveBeenCalledWith(JSON.stringify({
+      event: "signup_failed", code: "over_email_send_rate_limit", status: 429,
+    }));
+    expect(mocks.supabase.auth.signUp).toHaveBeenCalledTimes(1);
+    expect(mocks.recordAuditEvent).not.toHaveBeenCalled();
+  });
+
+  it("does not tell a visitor to retry an unauthorized sender configuration", async () => {
+    mocks.supabase.auth.signUp.mockResolvedValueOnce({ error: { code: "email_address_not_authorized" } });
+    const result = await signUpAction(validRegistration);
+    expect(result).toMatchObject({ status: "error", message: expect.stringMatching(/email delivery/i) });
+    expect(result).not.toHaveProperty("retryAfterSeconds");
+  });
+
   it("does not call Supabase when the registration is invalid", async () => {
     const result = await signUpAction({ ...validRegistration, acceptedPrivacy: false });
     expect(result).toMatchObject({ status: "error", message: "Check the highlighted fields." });
@@ -185,6 +217,7 @@ describe("signUpAction", () => {
     const fresh = await signUpAction({ ...validRegistration, email: "new@example.com" });
 
     expect(existing).toEqual(fresh);
+    expect(fresh).toMatchObject({ status: "ok", redirectTo: "/verify-email" });
     expect(mocks.recordAuditEvent).toHaveBeenCalledTimes(1);
   });
 

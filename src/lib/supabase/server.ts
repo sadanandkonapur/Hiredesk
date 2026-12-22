@@ -10,13 +10,25 @@ import { getPublicSupabaseEnv } from "@/lib/env/public";
  * Use `supabase.auth.getUser()` or `getClaims()` to identify the user.
  * Never trust `getSession()` on the server: it reads the cookie without verifying it.
  */
-export async function createServerSupabaseClient() {
+export async function createServerSupabaseClient(
+  options: { onAuthRateLimit?: (retryAfter: string | null) => void } = {},
+) {
   // Read cookies before validating env. Reading cookies marks the route as dynamic,
   // so a user's session is never prerendered into a shared static page.
   const cookieStore = await cookies();
   const { url, publishableKey } = getPublicSupabaseEnv();
 
   return createServerClient(url, publishableKey, {
+    // AuthError exposes status and code but drops response headers.
+    global: options.onAuthRateLimit ? {
+      fetch: async (input, init) => {
+        const response = await fetch(input, init);
+        if (response.status === 429) {
+          options.onAuthRateLimit?.(response.headers.get("Retry-After"));
+        }
+        return response;
+      },
+    } : undefined,
     cookies: {
       getAll() {
         return cookieStore.getAll();

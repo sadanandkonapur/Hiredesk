@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
 import { useForm, type FieldValues, type Path, type UseFormSetError } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signUpAction, type ActionResult } from "@/features/auth/actions";
-import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
+import { signUpAction } from "@/features/auth/actions";
+import { useAuthSubmit } from "./use-auth-submit";
+import { registerSchema, type PrimaryRole, type RegisterInput } from "@/lib/validations/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
+import { PasswordField } from "./password-field";
 import { PRIVACY_NOTICE_VERSION } from "@/config/legal";
 
 export function applyServerFieldErrors<T extends FieldValues>(
@@ -22,10 +23,9 @@ export function applyServerFieldErrors<T extends FieldValues>(
   }
 }
 
-export function RegisterForm() {
+export function RegisterForm({ initialRole = "individual" }: { initialRole?: PrimaryRole } = {}) {
   const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<ActionResult | null>(null);
+  const { submit, pending, remaining, disabled, result } = useAuthSubmit("confirmation");
 
   const form = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -33,32 +33,26 @@ export function RegisterForm() {
       fullName: "",
       email: "",
       password: "",
-      primaryRole: "individual",
+      primaryRole: initialRole,
       acceptedPrivacy: false,
     },
   });
 
   const { register, handleSubmit, formState, setError, reset } = form;
 
-  function onSubmit(values: RegisterInput) {
-    setResult(null);
-    startTransition(async () => {
-      const response = await signUpAction(values);
-      setResult(response);
-      if (response.status === "error") {
-        applyServerFieldErrors(setError, response.fieldErrors);
-        return;
-      }
-      if (response.redirectTo) {
-        router.push(response.redirectTo);
-        return;
-      }
-      reset({ ...values, password: "" });
-    });
+  async function onSubmit(values: RegisterInput) {
+    const response = await submit(() => signUpAction(values));
+    if (!response) return;
+    if (response.status === "error") {
+      applyServerFieldErrors(setError, response.fieldErrors);
+      return;
+    }
+    reset({ ...values, password: "" });
+    if (response.redirectTo) router.push(response.redirectTo);
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       {result ? (
         <Alert tone={result.status === "ok" ? "success" : "error"}>{result.message}</Alert>
       ) : null}
@@ -81,10 +75,9 @@ export function RegisterForm() {
         {...register("email")}
       />
 
-      <TextField
+      <PasswordField
         id="password"
         label="Password"
-        type="password"
         autoComplete="new-password"
         hint="At least 12 characters. It cannot be your email address."
         error={formState.errors.password?.message}
@@ -141,8 +134,8 @@ export function RegisterForm() {
         ) : null}
       </div>
 
-      <Button type="submit" disabled={pending} className="w-full md:w-auto">
-        {pending ? "Creating account…" : "Create account"}
+      <Button type="submit" disabled={disabled} className="w-full">
+        {pending ? "Creating account…" : remaining ? `Try again in ${remaining}s` : "Create account"}
       </Button>
 
       <p className="text-sm text-foreground-muted">

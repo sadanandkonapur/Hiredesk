@@ -164,7 +164,7 @@ export function PortfolioSettingsSection({
             </label>
             <label className="flex items-center gap-2 text-sm text-foreground">
               <input type="checkbox" {...register("showEvidence")} />
-              Public Proof-of-Work evidence
+              Public work samples
             </label>
           </fieldset>
 

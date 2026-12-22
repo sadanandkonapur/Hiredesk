@@ -37,12 +37,13 @@ export interface DashboardSummary {
 
 export function computeDashboardSummary(input: {
   completion: CompletionSummaryInput;
-  evidence: EvidenceRow[];
+  evidence?: EvidenceRow[];
   resumes: ResumeRow[];
   portfolio: PortfolioSettingsRow;
 }): DashboardSummary {
-  const counts = { total: input.evidence.length, unverified: 0, link_checked: 0, verified: 0 };
-  for (const item of input.evidence) {
+  const evidence = input.evidence ?? [];
+  const counts = { total: evidence.length, unverified: 0, link_checked: 0, verified: 0 };
+  for (const item of evidence) {
     counts[item.verification_status] += 1;
   }
 
@@ -61,13 +62,6 @@ export function computeDashboardSummary(input: {
       label: "Upload a resume",
       description: "Store a PDF or DOCX resume privately in your workspace.",
       href: "/resumes",
-    });
-  }
-  if (input.evidence.length === 0) {
-    nextSteps.push({
-      label: "Add Proof-of-Work evidence",
-      description: "Link a project, repository, demo, or certificate to your passport.",
-      href: "/evidence",
     });
   }
   if (!input.portfolio.handle) {

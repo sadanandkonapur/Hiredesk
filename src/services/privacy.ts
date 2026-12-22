@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { recordAuditEvent } from "@/services/audit";
 import { loadEvidenceList } from "@/services/evidence";
+import { writeOwnProfileSettings } from "@/services/profile-settings";
 import { loadEducations, loadProfileDetails, loadWorkExperiences } from "@/services/profile";
 import { loadResumes, RESUMES_BUCKET } from "@/services/resumes";
 import {
@@ -73,9 +74,7 @@ export async function savePrivacySettings(
   userId: string,
   input: PrivacySettingsRow,
 ): Promise<boolean> {
-  const { error } = await supabase
-    .from("profile_settings")
-    .upsert({ user_id: userId, ...input }, { onConflict: "user_id" });
+  const { error } = await writeOwnProfileSettings(supabase, userId, input);
   if (error) {
     logFailure("privacy.settings_save_failed", error);
     return false;

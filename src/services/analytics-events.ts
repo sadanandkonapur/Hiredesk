@@ -28,7 +28,7 @@ export async function runScheduledJob(
     .single();
 
   if (lockErr || !run) {
-    return { ok: false, code: "already_running_or_lock_failed" };
+    return { ok: false, code: lockErr?.code === "23505" ? "already_running" : "lock_failed" };
   }
 
   let processedCount = 0;
@@ -36,30 +36,31 @@ export async function runScheduledJob(
     const nowIso = new Date().toISOString();
 
     if (jobName === "deadline_closure") {
-      const { data } = await supabase
+      const { count } = await supabase
         .from("opportunities")
-        .update({ status: "closed" })
+        .update({ status: "closed" }, { count: "exact" })
         .eq("status", "published")
-        .lt("deadline", nowIso)
-        .select("id");
-      processedCount = data?.length ?? 0;
+        .lt("deadline", nowIso.slice(0, 10))
+        .throwOnError();
+      processedCount = count ?? 0;
     } else if (jobName === "expired_invitations") {
-      const { data } = await supabase
+      const { count } = await supabase
         .from("organization_invitations")
-        .update({ revoked_at: nowIso })
+        .update({ revoked_at: nowIso }, { count: "exact" })
         .is("accepted_at", null)
         .is("revoked_at", null)
         .lt("expires_at", nowIso)
-        .select("id");
-      processedCount = data?.length ?? 0;
+        .throwOnError();
+      processedCount = count ?? 0;
     } else if (jobName === "retention_cleanup") {
       const cutoff = new Date(Date.now() - 90 * 86_400_000).toISOString();
-      const { data } = await supabase
+      const { count } = await supabase
         .from("analytics_events")
-        .delete()
+        .delete({ count: "exact" })
         .lt("occurred_at", cutoff)
-        .select("id");
-      processedCount = data?.length ?? 0;
+        .throwOnError();
+      const { data: purged } = await supabase.rpc("purge_expired_deleted_applications").throwOnError();
+      processedCount = (count ?? 0) + purged;
     }
 
     await supabase
@@ -69,11 +70,14 @@ export async function runScheduledJob(
         processed_count: processedCount,
         finished_at: new Date().toISOString(),
       })
-      .eq("id", run.id);
+      .eq("id", run.id)
+      .select("id")
+      .single()
+      .throwOnError();
 
     return { ok: true, processedCount };
   } catch {
-    await supabase
+    const { error } = await supabase
       .from("job_runs")
       .update({
         status: "failed",
@@ -82,6 +86,6 @@ export async function runScheduledJob(
       })
       .eq("id", run.id);
 
-    return { ok: false, code: "execution_error" };
+    return { ok: false, code: error ? "lock_release_failed" : "execution_error" };
   }
 }

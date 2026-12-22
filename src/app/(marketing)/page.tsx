@@ -21,8 +21,8 @@ const pillars = [
   },
   {
     icon: Radar,
-    title: "Opportunities that match your evidence",
-    text: "Search jobs, internships, freelance work, hackathons and mentorship programs. Each listing shows the skills it asks for.",
+    title: "Find recent openings",
+    text: "Filter opportunities by role, location and work mode. Check the publication date and follow the link to the employer’s original listing.",
   },
 ] as const;
 
@@ -30,7 +30,7 @@ export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
       <section aria-labelledby="hero-heading" className="max-w-3xl">
-        <p className="text-sm font-medium text-accent">Early access. Accounts and listings are not open yet.</p>
+        <p className="text-sm font-medium text-accent">Build your profile, show your proof of work, and find opportunities.</p>
         <h1
           id="hero-heading"
           className="mt-3 text-4xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl"

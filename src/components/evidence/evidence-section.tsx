@@ -222,7 +222,7 @@ export function EvidenceSection({
             label="Link URL"
             type="url"
             placeholder="https://github.com/..."
-            hint="Stored as provided. Links are not automatically checked in Phase 3.4."
+            hint="Check that reviewers can open this link before saving."
             error={errors.url?.message}
             {...register("url")}
           />

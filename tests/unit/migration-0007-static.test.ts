@@ -28,8 +28,8 @@ describe("migration 0007 static checks", () => {
     expect(sql).toContain("purge_expired_deleted_applications()");
   });
 
-  it("seeds sample opportunities with is_sample = true", () => {
-    expect(sql).toContain("is_sample");
-    expect(sql).toContain("Frontend Engineer (Next.js & TypeScript)");
+  it("does not insert demo opportunities into a new database", () => {
+    expect(sql).toContain("is_sample boolean not null default false");
+    expect(sql).not.toMatch(/insert into public\.opportunities\s*\(/i);
   });
 });

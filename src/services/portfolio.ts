@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isValidHandle } from "@/lib/validations/portfolio";
+import { isDuplicateHandle, writeOwnProfileSettings } from "@/services/profile-settings";
 import type { EvidenceType, EvidenceVerificationStatus } from "@/lib/validations/evidence";
 import type { ProjectLinkValues } from "@/lib/validations/skills-projects";
 
@@ -91,11 +92,9 @@ export async function savePortfolioSettings(
     show_evidence: boolean;
   },
 ): Promise<{ ok: true } | { ok: false; kind: "duplicate" | "error" }> {
-  const { error } = await supabase
-    .from("profile_settings")
-    .upsert({ user_id: userId, ...input }, { onConflict: "user_id" });
+  const { error } = await writeOwnProfileSettings(supabase, userId, input);
   if (error) {
-    if (error.code === "23505") return { ok: false, kind: "duplicate" };
+    if (isDuplicateHandle(error)) return { ok: false, kind: "duplicate" };
     logFailure("portfolio.settings_save_failed", error);
     return { ok: false, kind: "error" };
   }

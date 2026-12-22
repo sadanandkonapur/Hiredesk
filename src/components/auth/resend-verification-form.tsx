@@ -1,17 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useAuthSubmit } from "./use-auth-submit";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { resendVerificationAction, type ActionResult } from "@/features/auth/actions";
+import { resendVerificationAction } from "@/features/auth/actions";
 import { resendVerificationSchema, type ResendVerificationInput } from "@/lib/validations/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/text-field";
 
 export function ResendVerificationForm() {
-  const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<ActionResult | null>(null);
+  const { submit, pending, remaining, disabled, result } = useAuthSubmit("confirmation");
 
   const form = useForm<ResendVerificationInput>({
     resolver: zodResolver(resendVerificationSchema),
@@ -19,11 +18,8 @@ export function ResendVerificationForm() {
   });
   const { register, handleSubmit, formState } = form;
 
-  function onSubmit(values: ResendVerificationInput) {
-    setResult(null);
-    startTransition(async () => {
-      setResult(await resendVerificationAction(values));
-    });
+  async function onSubmit(values: ResendVerificationInput) {
+    await submit(() => resendVerificationAction(values));
   }
 
   return (
@@ -42,8 +38,8 @@ export function ResendVerificationForm() {
         {...register("email")}
       />
 
-      <Button type="submit" variant="secondary" disabled={pending} className="w-full md:w-auto">
-        {pending ? "Sending…" : "Send a new confirmation email"}
+      <Button type="submit" variant="secondary" disabled={disabled} className="w-full md:w-auto">
+        {pending ? "Sending…" : remaining ? `Send again in ${remaining}s` : "Send a new confirmation email"}
       </Button>
     </form>
   );

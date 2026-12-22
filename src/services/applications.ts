@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ApplicationStatus } from "@/lib/validations/opportunities";
+import { loadOpportunityById } from "@/services/opportunities";
 import { loadResumeById } from "@/services/resumes";
 
 export interface ApplicationEventRow {
@@ -58,14 +59,8 @@ export async function submitApplication(
     return { ok: true, id: existing.id as string, alreadySubmitted: true };
   }
 
-  // Verify target opportunity is published.
-  const { data: opp, error: oppErr } = await supabase
-    .from("opportunities")
-    .select("id, title, status")
-    .eq("id", input.opportunityId)
-    .maybeSingle();
-
-  if (oppErr || !opp || opp.status !== "published") {
+  const opp = await loadOpportunityById(supabase, input.opportunityId);
+  if (!opp) {
     return { ok: false, kind: "not_published" };
   }
 

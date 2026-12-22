@@ -1,6 +1,10 @@
 import { AlertTriangle } from "lucide-react";
 import { EmptyState } from "@/components/layout/empty-state";
+import { LatexEditor } from "@/components/latex/latex-editor";
 import { PortfolioSettingsSection } from "@/components/portfolio/portfolio-settings-section";
+import { buildPortfolioLatex } from "@/lib/latex/document";
+import { evidenceStatusLabel } from "@/lib/validations/evidence";
+import { loadLatexDocument } from "@/services/latex-documents";
 import { requireAccess } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadEvidenceList } from "@/services/evidence";
@@ -26,12 +30,13 @@ export default async function PortfolioPage() {
   if (!userId) return null;
 
   const supabase = await createServerSupabaseClient();
-  const [settings, profile, skills, projects, evidence] = await Promise.all([
+  const [settings, profile, skills, projects, evidence, latex] = await Promise.all([
     loadPortfolioSettings(supabase, userId),
     loadProfileDetails(supabase, userId),
     loadCandidateSkills(supabase, userId),
     loadProjects(supabase, userId),
     loadEvidenceList(supabase, userId),
+    loadLatexDocument(supabase, userId, "portfolio"),
   ]);
 
   if (!settings || !profile || !skills || !projects || !evidence) {
@@ -103,6 +108,44 @@ export default async function PortfolioPage() {
         initialSettings={settings}
         previewData={previewData}
         siteOrigin={siteOrigin}
+      />
+
+      <LatexEditor
+        kind="portfolio"
+        initialSource={latex.ok ? latex.source : null}
+        generatedSource={buildPortfolioLatex({
+          handle: settings.handle,
+          fullName: profile.fullName,
+          headline: profile.headline,
+          location: profile.location,
+          about: settings.show_about ? profile.about : null,
+          githubUrl: profile.githubUrl,
+          portfolioUrl: profile.portfolioUrl,
+          skills: settings.show_skills ? skills.map((skill) => skill.skill_name) : [],
+          projects: settings.show_projects
+            ? projects
+                .filter((project) => project.visibility === "public")
+                .map((project) => ({
+                  title: project.title,
+                  role: project.role,
+                  description: project.description,
+                  technologies: project.technologies,
+                  links: project.links,
+                }))
+            : [],
+          evidence: settings.show_evidence
+            ? evidence
+                .filter((item) => item.visibility === "public")
+                .map((item) => ({
+                  title: item.title,
+                  description: item.description,
+                  url: item.url,
+                  status: evidenceStatusLabel(item.verification_status),
+                }))
+            : [],
+        })}
+        loadFailed={!latex.ok}
+        userId={userId}
       />
     </div>
   );

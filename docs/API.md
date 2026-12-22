@@ -18,13 +18,13 @@ Every action validates input with the shared Zod schema from `src/lib/validation
 | Action | Input schema | Notes |
 | --- | --- | --- |
 | `signUpAction` | `registerSchema` | Records the account and consent. Audit `account.registered` only for new accounts. |
-| `signInAction` | `loginSchema` | One generic error for every failure. Unconfirmed email redirects to `/verify-email`. |
+| `signInAction` | `loginSchema` | Invalid credentials share a generic error. Unconfirmed email redirects to `/verify-email`. |
 | `requestPasswordResetAction` | `forgotPasswordSchema` | Always the same neutral message for well-formed emails. Missing configuration returns an error. |
 | `resetPasswordAction` | `resetPasswordSchema` | Requires a recovery session. Rejects a password equal to the account email. Signs out afterwards. |
 | `resendVerificationAction` | `resendVerificationSchema` | Always the same neutral message for well-formed emails. |
 | `completeOnboardingAction` | `onboardingSchema` | Requires a confirmed session. Sets `primary_role`, `full_name`, `headline`, `onboarded_at`. Zero updated rows is a failure. |
 
-Rate limiting: not implemented in the application. See `SECURITY.md`.
+Supabase enforces Auth rate limits. Signup and login return `retryAfterSeconds` for throttled requests using the provider's retry delay or a 60-second UI cooldown. Registration and confirmation resends share a per-tab cooldown. Login and password recovery use separate timers.
 
 ## Phase 3.1: Profile core (individual workspace)
 

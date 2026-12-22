@@ -2,6 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/services/employer-openings", () => ({
+  loadEmployerOpenings: async () => ({
+    items: [], total: 0, page: 1, totalPages: 1, unavailable: true,
+  }),
+}));
 
 import HomePage from "@/app/(marketing)/page";
 import OpportunitiesPage from "@/app/(marketing)/opportunities/page";

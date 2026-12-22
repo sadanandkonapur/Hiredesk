@@ -17,7 +17,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       </a>
       <PublicHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
           {children}
         </div>
       </main>

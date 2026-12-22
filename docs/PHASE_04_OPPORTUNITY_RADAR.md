@@ -4,7 +4,7 @@
 
 ## Goal
 
-Individuals can discover, filter, save, apply to, and track opportunities. Applications persist, and status updates notify the applicant. Opportunities come from the database. Until recruiters can publish (Phase 6), listings are seeded by a platform admin, and the seed is labeled as sample data.
+Individuals can discover, filter, save, apply to, and track HireDesk opportunities. Applications persist, and status updates notify the applicant. External openings link to the employer’s original posting. The employer handles those applications directly.
 
 ## Sub-gates
 
@@ -14,7 +14,9 @@ Individuals can discover, filter, save, apply to, and track opportunities. Appli
 - Public listing at `/opportunities` with pagination (cursor or page size 20), empty state, and loading skeletons.
 - Opportunity detail page at `/opportunities/[id]` with a clear primary action (Apply, or Sign in to apply).
 - Only `published` rows are visible to non-owners. Drafts are visible to the creator and platform admins.
-- Seed data: a clearly labeled set of sample opportunities created by a seed script, with a `is_sample` flag shown as a "Sample" badge in the UI.
+- Apply `20261221160000_live_opportunities.sql` to retire legacy samples and enforce eligibility for public reads, saves and applications. Only published, non-sample listings from verified organizations with a current publication date and no elapsed deadline qualify.
+- The server reads public listings from the [Ashby Job Postings API](https://developers.ashbyhq.com/docs/public-job-posting-api) and [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html). Confirm each new board and its link format against the employer’s careers page before adding it to `src/services/employer-openings.ts`. Searches stay on HireDesk. The server shares public results for up to one minute and omits failed boards after expiry.
+- Employer listings default to software development titles from the last 30 days. The 24-hour, 7-day and 30-day filters use Ashby’s last publication time or Greenhouse’s first publication time. Each card identifies which date is available. Employers rotate within each recency group before pagination. Missing employment types and work modes are omitted.
 
 ### 4.2 Search and filters
 - Postgres full-text search on title, summary, and description with a GIN index.
@@ -59,7 +61,7 @@ Individuals can discover, filter, save, apply to, and track opportunities. Appli
 
 ## Done criteria
 
-- Seeded listings display, filter, and paginate correctly on mobile, tablet, and desktop.
+- Current listings display, filter, and paginate correctly on mobile, tablet, and desktop.
 - Draft and closed opportunities are not visible to other users. RLS tests verify this.
 - Apply is idempotent. A duplicate submit creates one application. Tested.
 - Applicant A cannot read applicant B's applications or events. RLS tests verify this.

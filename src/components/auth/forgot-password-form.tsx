@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useAuthSubmit } from "./use-auth-submit";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { requestPasswordResetAction, type ActionResult } from "@/features/auth/actions";
+import { requestPasswordResetAction } from "@/features/auth/actions";
 import { forgotPasswordSchema, type ForgotPasswordInput } from "@/lib/validations/auth";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,7 @@ import { TextField } from "@/components/ui/text-field";
 
 /** Always shows the neutral confirmation the action returns. Nothing here reveals whether the account exists. */
 export function ForgotPasswordForm() {
-  const [pending, startTransition] = useTransition();
-  const [result, setResult] = useState<ActionResult | null>(null);
+  const { submit, pending, remaining, disabled, result } = useAuthSubmit("recovery");
 
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -20,11 +19,8 @@ export function ForgotPasswordForm() {
   });
   const { register, handleSubmit, formState } = form;
 
-  function onSubmit(values: ForgotPasswordInput) {
-    setResult(null);
-    startTransition(async () => {
-      setResult(await requestPasswordResetAction(values));
-    });
+  async function onSubmit(values: ForgotPasswordInput) {
+    await submit(() => requestPasswordResetAction(values));
   }
 
   return (
@@ -43,8 +39,8 @@ export function ForgotPasswordForm() {
         {...register("email")}
       />
 
-      <Button type="submit" disabled={pending} className="w-full md:w-auto">
-        {pending ? "Sending…" : "Send reset instructions"}
+      <Button type="submit" disabled={disabled} className="w-full md:w-auto">
+        {pending ? "Sending…" : remaining ? `Send again in ${remaining}s` : "Send reset instructions"}
       </Button>
     </form>
   );
