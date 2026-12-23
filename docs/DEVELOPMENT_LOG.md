@@ -4,6 +4,22 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-23 — New icon, professional fonts and animated hero illustration
+
+**Summary**
+- Replaced `src/app/icon.png` with the "Hi" from the new HireDesk wordmark: teal letters with a coral dot, on a transparent 512 px square. It is the browser tab icon and the logo beside the name in the headers and footer. The file went from about 240 KB to 32 KB.
+- Replaced Inter with Source Sans 3 for body text and Fraunces for `h1` and `h2`. Body text is now 16px, because Source Sans 3 is smaller on the line than Inter.
+- `BrandLogo` now uses `loading` instead of the `priority` prop, which is deprecated in Next.js 16. The footer logo loads lazily.
+- Added an animated illustration on the right of the home hero (`HeroIllustration`). It is an original isometric SVG in the site colours: a person on a floating platform approving a candidate card, with a resume, a second profile card and leaves. The cards float, the leaves sway, the text lines and the chart fill in, and the approve button pulses. Motion is CSS keyframes only, with no new dependency, and stops under `prefers-reduced-motion`. It is decorative (`aria-hidden`) and shown from `lg` (1024 px) up.
+- The colour palette is unchanged. Several palettes were tried the same day and reverted before they were committed.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+- `vitest run`: 374 passed
+
+---
+
 ## 2026-12-22 — Logo beside the HireDesk name
 
 **Summary**

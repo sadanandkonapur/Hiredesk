@@ -1,6 +1,7 @@
 import { BadgeCheck, Radar, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HeroIllustration } from "@/components/marketing/hero-illustration";
 import { buttonVariants } from "@/components/ui/button";
 import { authNav } from "@/config/site";
 
@@ -29,26 +30,33 @@ const pillars = [
 export default function HomePage() {
   return (
     <div className="flex flex-col gap-16">
-      <section aria-labelledby="hero-heading" className="max-w-3xl">
-        <p className="text-sm font-medium text-accent">Build your profile, show your proof of work, and find opportunities.</p>
-        <h1
-          id="hero-heading"
-          className="mt-3 text-4xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl"
-        >
-          Discover opportunities. Prove your skills.
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-7 text-foreground-muted">
-          HireDesk connects what you have actually built with the people who are hiring. Build your career
-          with a profile that you control, and connect with recruiters and mentors who can see the proof.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link href={authNav.getStarted.href} className={buttonVariants({ variant: "primary" })}>
-            {authNav.getStarted.label}
-          </Link>
-          <Link href="/opportunities" className={buttonVariants({ variant: "secondary" })}>
-            Browse opportunities
-          </Link>
+      <section
+        aria-labelledby="hero-heading"
+        className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]"
+      >
+        <div className="max-w-3xl">
+          <p className="text-sm font-medium text-accent">Build your profile, show your proof of work, and find opportunities.</p>
+          <h1
+            id="hero-heading"
+            className="mt-3 text-4xl leading-tight font-semibold tracking-tight text-foreground sm:text-5xl"
+          >
+            Discover opportunities. Prove your skills.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-7 text-foreground-muted">
+            HireDesk connects what you have actually built with the people who are hiring. Build your career
+            with a profile that you control, and connect with recruiters and mentors who can see the proof.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href={authNav.getStarted.href} className={buttonVariants({ variant: "primary" })}>
+              {authNav.getStarted.label}
+            </Link>
+            <Link href="/opportunities" className={buttonVariants({ variant: "secondary" })}>
+              Browse opportunities
+            </Link>
+          </div>
         </div>
+        {/* Decorative. Shown beside the text from lg, where there is room for it. */}
+        <HeroIllustration className="mx-auto hidden max-w-md lg:block" />
       </section>
 
       <section aria-labelledby="pillars-heading">

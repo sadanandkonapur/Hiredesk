@@ -67,7 +67,7 @@ Labels are always visible text, never color alone.
 
 ## 4. Typography
 
-- Typeface: Inter, self-hosted with `@fontsource-variable/inter` and imported in `src/app/layout.tsx`. Chosen over `next/font/google` so no request goes to a third party when a page loads. Geist was not chosen.
+- Typefaces: Source Sans 3 for body text and Fraunces for page and section headings (`h1`, `h2`). Card headings (`h3` and below) stay in Source Sans 3. Both are self-hosted with `@fontsource-variable/source-sans-3` and `@fontsource-variable/fraunces` and imported in `src/app/layout.tsx`. Chosen over `next/font/google` so no request goes to a third party when a page loads. Chosen on 2026-12-23 for a more professional look. Inter was used before. Geist was not chosen.
 - Scale (desktop; mobile uses the same steps with the smaller heading sizes):
 
 | Role | Size | Line height | Weight |
@@ -76,7 +76,7 @@ Labels are always visible text, never color alone.
 | Page heading (H1) | 30px | 36px | 600 |
 | Section heading (H2) | 20px | 28px | 600 |
 | Card heading (H3) | 16px | 24px | 600 |
-| Body | 15px | 24px | 400 |
+| Body | 16px | 26px | 400 |
 | Small | 13px | 20px | 400 |
 | Label | 13px | 16px | 500 |
 
@@ -133,6 +133,7 @@ Shared layout components to build in Phase 1:
 - Framer Motion only where it clarifies a state change (for example, a panel opening).
 - Respect `prefers-reduced-motion`.
 - No motion longer than 250ms for routine interactions.
+- One exception: the decorative hero illustration on the home page (`src/components/marketing/hero-illustration.tsx`) loops slowly (6 to 8 second cycles) with CSS keyframes defined in `globals.css`. It is hidden from assistive technology, never blocks or delays use, and stops under `prefers-reduced-motion`. It is shown from the `lg` breakpoint only.
 
 ## 11. Empty, loading, error states
 

@@ -10,7 +10,7 @@ export function PublicFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:justify-between lg:px-8">
         <div className="max-w-sm">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight text-brand-navy">
-            <BrandLogo />
+            <BrandLogo loading="lazy" />
             {siteConfig.name}
           </p>
           <p className="mt-2 text-sm text-foreground-muted">{siteConfig.tagline}</p>
