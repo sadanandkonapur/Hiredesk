@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
  * navigation action keeps the same appearance as a form action.
  */
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer select-none disabled:pointer-events-none disabled:opacity-50 min-h-11 px-5 py-2 md:min-h-9",
+  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-[color,background-color,scale] duration-150 active:scale-[0.98] cursor-pointer select-none disabled:pointer-events-none disabled:opacity-50 min-h-11 px-5 py-2 md:min-h-9",
   {
     variants: {
       variant: {

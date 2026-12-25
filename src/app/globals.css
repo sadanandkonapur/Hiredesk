@@ -38,9 +38,8 @@
 }
 
 @theme inline {
-  /* Source Sans 3: a humanist sans for body text. Fraunces: a soft serif for page and section headings. */
-  --font-sans: "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  /* Libre Franklin for all text. One family keeps the page plain and means one font file to load. */
+  --font-sans: "Libre Franklin Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -84,6 +83,16 @@
   --animate-hero-ping: hero-ping 2.4s ease-out infinite;
   --animate-hero-donut: hero-donut 5s ease-in-out infinite;
   --animate-hero-line: hero-line 5s ease-in-out infinite;
+
+  /* Home hero: tour bubbles. */
+  --animate-bubble-in: bubble-in 250ms ease-out backwards;
+
+  @keyframes bubble-in {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
 
   @keyframes hero-float {
     0%,
@@ -164,17 +173,16 @@
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
-    /* Source Sans 3 is smaller on the line than Inter, so body text is 16px. */
     font-size: 16px;
     line-height: 26px;
+    letter-spacing: -0.006em;
     overflow-x: clip;
     overflow-wrap: break-word;
   }
 
-  /* Page and section headings use the display serif. Card headings (h3 and below) stay in the sans. */
   h1,
   h2 {
-    font-family: var(--font-display);
+    text-wrap: balance;
   }
 
   a,
@@ -197,16 +205,6 @@
   input,
   select {
     max-width: 100%;
-  }
-
-  textarea {
-    font-size: 16px;
-  }
-
-  @media (min-width: 768px) {
-    textarea {
-      font-size: 0.875rem;
-    }
   }
 
   :focus-visible {
@@ -238,9 +236,22 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/*
+ * iOS Safari zooms the page when a focused field is smaller than 16px. Kept outside the layers so
+ * that it wins over text-sm on individual fields.
+ */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

@@ -67,12 +67,13 @@ Labels are always visible text, never color alone.
 
 ## 4. Typography
 
-- Typefaces: Source Sans 3 for body text and Fraunces for page and section headings (`h1`, `h2`). Card headings (`h3` and below) stay in Source Sans 3. Both are self-hosted with `@fontsource-variable/source-sans-3` and `@fontsource-variable/fraunces` and imported in `src/app/layout.tsx`. Chosen over `next/font/google` so no request goes to a third party when a page loads. Chosen on 2026-12-23 for a more professional look. Inter was used before. Geist was not chosen.
+- Typeface: Libre Franklin for all text, self-hosted with `@fontsource-variable/libre-franklin` and imported in `src/app/layout.tsx`, so no request goes to a third party. Chosen by the user's request on 2026-12-25 for a more natural look. Fraunces with Source Sans 3, Hanken Grotesk and Inter were used before.
 - Scale (desktop; mobile uses the same steps with the smaller heading sizes):
 
 | Role | Size | Line height | Weight |
 | --- | --- | --- | --- |
-| Display (marketing hero only) | 48px | 56px | 700 |
+| Display (marketing hero only) | 68px (60px from `sm`, 36px on mobile) | 1.05 | 600 |
+| Marketing section heading (home page only) | 36px (30px on mobile) | 1.25 | 600 |
 | Page heading (H1) | 30px | 36px | 600 |
 | Section heading (H2) | 20px | 28px | 600 |
 | Card heading (H3) | 16px | 24px | 600 |
@@ -133,7 +134,8 @@ Shared layout components to build in Phase 1:
 - Framer Motion only where it clarifies a state change (for example, a panel opening).
 - Respect `prefers-reduced-motion`.
 - No motion longer than 250ms for routine interactions.
-- One exception: the decorative hero illustration on the home page (`src/components/marketing/hero-illustration.tsx`) loops slowly (6 to 8 second cycles) with CSS keyframes defined in `globals.css`. It is hidden from assistive technology, never blocks or delays use, and stops under `prefers-reduced-motion`. It is shown from the `lg` breakpoint only.
+- Do not animate large shapes or use `backdrop-blur` on sticky elements. Both repaint on every scrolled frame.
+- The decorative illustration in the home page hiring section (`src/components/marketing/hero-illustration.tsx`) loops slowly (6 to 8 second cycles) with CSS keyframes defined in `globals.css`. It is hidden from assistive technology, never blocks or delays use, and stops under `prefers-reduced-motion`. It is shown from the `lg` breakpoint only.
 
 ## 11. Empty, loading, error states
 
@@ -148,6 +150,7 @@ Shared layout components to build in Phase 1:
 - Icons that convey meaning have text alternatives.
 - Charts have text summaries and data table alternatives.
 - Touch targets are at least 44px on mobile.
+- Fields are 16px on phones (a global rule in `globals.css`), because iOS Safari zooms in on smaller ones.
 - Page titles and headings are unique per route.
 
 ## 13. Copy guidelines

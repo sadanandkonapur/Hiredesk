@@ -4,6 +4,60 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-25 — Libre Franklin and a shorter hero
+
+**Summary**
+- Replaced Hanken Grotesk with Libre Franklin for all text, with slightly tighter letter spacing.
+- Removed the introductory paragraph from the home hero, at the user's request.
+
+**Checks**
+- `tsc --noEmit`, `eslint .` and `next build`: passed
+- `vitest run` (two shards): passed
+- `playwright test layout.spec.ts`: 18 passed against the production build in the installed Edge
+- Home page viewed at 375 and 1280 px.
+
+---
+
+## 2026-12-25 — New font, faster navigation and mobile fixes
+
+**Summary**
+- Replaced Fraunces and Source Sans 3 with Hanken Grotesk for all text. One font package instead of two.
+- Scrolling: the home page hills no longer move, the sticky header no longer blurs what is behind it, and the hiring illustration pauses while it is off screen. The headline animation was removed.
+- Clicking: the opportunities list and the auth pages now have loading states, so a click responds before their data arrives. The job search forms use `next/form` and no longer reload the page.
+- The opportunities list moved to `opportunities/(list)`. The URL is unchanged. This keeps its loading state from wrapping `opportunities/[id]`, where a missing opportunity must still return 404.
+- Mobile: fields are 16px to stop iOS zoom, small links and filters are 44px tall, and double page margins on the opportunities list were removed.
+
+**Checks**
+- `tsc --noEmit`, `eslint .` and `next build`: passed
+- `vitest run` (two shards): 382 passed
+- `playwright test layout.spec.ts`: 18 passed against the production build in the installed Edge. The other end-to-end specs were not run.
+- Eight public pages at 320, 375 and 768 px: no horizontal overflow.
+- Production build on this machine, phone viewport, 4x CPU slowdown, five runs: opportunities page visible 265 to 418 ms after a click, results area within 656 to 1003 ms. Scrolling the home page: 16.7 ms median frame, 17.2 ms worst.
+- Every visible text element on the public pages uses Hanken Grotesk. No broken internal links. A missing opportunity returns 404.
+- Signed-in pages were not checked in a browser.
+
+---
+
+## 2026-12-25 — Home page redesign
+
+**Summary**
+- Rebuilt the home hero from a layout the user supplied: a large headline, rolling hills behind it, and a tabbed conversation card on the right.
+- The supplied template belonged to another product. Its simulated AI replies, partner logos, buttons without actions, and third-party video, icons and fonts were left out. The card (`ProductTour`) shows fixed questions and answers about HireDesk, and its input is a real search that opens `/opportunities`.
+- Added shortcuts to real opportunity filters, restyled the three product principles, and added a hiring section that now holds the animated illustration.
+- The public header navigation is a pill with a stronger current-page state.
+- The reduced-motion rule now also removes animation delays, so staggered content appears at once.
+- No new dependency and no palette change.
+
+**Checks**
+- `tsc --noEmit`: passed
+- `eslint .`: passed
+- `vitest run` (two shards): 382 passed
+- `next build`: passed
+- `playwright test layout.spec.ts`: 18 passed against the production build, using the installed Edge because Playwright's own Chromium is not installed on this machine. The other end-to-end specs were not run.
+- Browser check of the home page at 375, 768, 1024 and 1280 px: no horizontal overflow. The hero search opened `/opportunities` with matching results.
+
+---
+
 ## 2026-12-23 — New icon, professional fonts and animated hero illustration
 
 **Summary**

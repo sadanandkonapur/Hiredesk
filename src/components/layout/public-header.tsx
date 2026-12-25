@@ -43,7 +43,7 @@ export function PublicHeader() {
   }, [isOpen, closeMenu]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -53,7 +53,7 @@ export function PublicHeader() {
           {siteConfig.name}
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full bg-surface-raised p-1 lg:flex">
           {publicNav.map((item) => {
             const active = pathname === item.href;
             return (
@@ -63,8 +63,8 @@ export function PublicHeader() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   buttonVariants({ variant: "ghost" }),
-                  "min-h-9",
-                  active && "bg-surface-muted",
+                  "min-h-9 px-4",
+                  active && "bg-accent text-accent-foreground hover:bg-accent-hover",
                 )}
               >
                 {item.label}

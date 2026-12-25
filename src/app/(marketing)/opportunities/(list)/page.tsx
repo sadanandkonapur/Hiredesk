@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { ArrowUpRight, Compass } from "lucide-react";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -85,7 +86,7 @@ export default async function OpportunitiesPage({
         href={`/opportunities?${updated}#employers`}
         prefetch={false}
         aria-current={active ? "true" : undefined}
-        className={`rounded-full px-3 py-1.5 text-sm font-medium ${active
+        className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm md:min-h-9 font-medium ${active
           ? "bg-accent text-accent-foreground"
           : "text-foreground-muted hover:underline"}`}
       >
@@ -105,28 +106,28 @@ export default async function OpportunitiesPage({
     }
     return (
       <nav aria-label={key === "page" ? "HireDesk pages" : "Employer pages"} className="flex items-center gap-3 text-sm">
-        {current > 1 && <Link className="text-accent underline" href={href(current - 1)}>Previous</Link>}
+        {current > 1 && <Link className="inline-flex min-h-11 items-center px-2 text-accent underline" href={href(current - 1)}>Previous</Link>}
         <span>Page {current} of {total}</span>
-        {current < total && <Link className="text-accent underline" href={href(current + 1)}>Next</Link>}
+        {current < total && <Link className="inline-flex min-h-11 items-center px-2 text-accent underline" href={href(current + 1)}>Next</Link>}
       </nav>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
+    <div className="space-y-8">
       <PageHeader
         title="Opportunity Radar"
         description="Find recent software development jobs and other openings from employers."
       />
 
-      <form
-        method="get"
+      <Form
+        key={params.toString()}
         action="/opportunities"
-        className="grid gap-4 rounded-lg border border-border-subtle bg-surface-raised p-4 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto]"
+        className="grid grid-cols-2 gap-4 rounded-lg border border-border-subtle bg-surface-raised p-4 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto]"
       >
         {allRoles && <input type="hidden" name="roles" value="all" />}
         {days !== 30 && <input type="hidden" name="days" value={days} />}
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="opp-q" className="block text-xs font-medium text-foreground">
             Search
           </label>
@@ -136,11 +137,11 @@ export default async function OpportunitiesPage({
             type="search"
             defaultValue={q}
             placeholder="Role or company"
-            className="mt-1 block w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground"
+            className="mt-1 block min-h-11 w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm md:min-h-9 text-foreground"
           />
         </div>
 
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <label htmlFor="opp-location" className="block text-xs font-medium text-foreground">
             Location
           </label>
@@ -150,7 +151,7 @@ export default async function OpportunitiesPage({
             type="search"
             defaultValue={location}
             placeholder="City or country"
-            className="mt-1 block w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground"
+            className="mt-1 block min-h-11 w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm md:min-h-9 text-foreground"
           />
         </div>
 
@@ -162,7 +163,7 @@ export default async function OpportunitiesPage({
             id="opp-kind"
             name="kind"
             defaultValue={kind}
-            className="mt-1 block w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground"
+            className="mt-1 block min-h-11 w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm md:min-h-9 text-foreground"
           >
             <option value="">All categories</option>
             {OPPORTUNITY_KINDS.map((k) => (
@@ -181,9 +182,9 @@ export default async function OpportunitiesPage({
             id="opp-work-mode"
             name="workMode"
             defaultValue={workMode}
-            className="mt-1 block w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground"
+            className="mt-1 block min-h-11 w-full rounded-md border border-border-control bg-surface px-3 py-2 text-sm md:min-h-9 text-foreground"
           >
-            <option value="">Any work mode</option>
+            <option value="">Any mode</option>
             {OPPORTUNITY_WORK_MODES.map((m) => (
               <option key={m} value={m}>
                 {WORK_MODE_LABELS[m]}
@@ -192,23 +193,23 @@ export default async function OpportunitiesPage({
           </select>
         </div>
 
-        <div className="flex items-end gap-2">
+        <div className="col-span-2 flex items-end gap-2 lg:col-span-1">
           <button
             type="submit"
-            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground"
+            className="min-h-11 grow cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover md:min-h-9 lg:grow-0"
           >
             Filter
           </button>
           {hasFilters && (
             <Link
               href="/opportunities"
-              className="rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground"
+              className="inline-flex min-h-11 items-center rounded-md border border-border-control bg-surface px-3 py-2 text-sm text-foreground md:min-h-9"
             >
               Clear
             </Link>
           )}
         </div>
-      </form>
+      </Form>
 
       {boards.items.length > 0 && unavailable && (
         <p role="status" className="text-sm text-foreground-muted">
@@ -243,7 +244,7 @@ export default async function OpportunitiesPage({
                   <span>{opp.compensation_text ?? ""}</span>
                   <Link
                     href={`/opportunities/${opp.id}`}
-                    className="text-sm font-medium text-accent underline underline-offset-2"
+                    className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-2 md:min-h-0"
                   >
                     View details
                   </Link>
@@ -305,7 +306,7 @@ export default async function OpportunitiesPage({
                       href={job.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm font-medium text-accent underline underline-offset-2"
+                      className="inline-flex min-h-11 items-center gap-1 text-sm md:min-h-0 font-medium text-accent underline underline-offset-2"
                     >
                       View at {job.employer}
                       <span className="sr-only"> for {job.title} (opens in a new tab)</span>

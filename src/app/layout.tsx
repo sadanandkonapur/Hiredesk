@@ -1,5 +1,4 @@
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/source-sans-3";
+import "@fontsource-variable/libre-franklin";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";

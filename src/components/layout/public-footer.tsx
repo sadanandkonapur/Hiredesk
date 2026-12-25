@@ -16,17 +16,17 @@ export function PublicFooter() {
           <p className="mt-2 text-sm text-foreground-muted">{siteConfig.tagline}</p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm md:gap-y-2">
           {publicNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-sm text-foreground-muted hover:text-foreground"
+              className="inline-flex min-h-11 items-center rounded-sm text-foreground-muted hover:text-foreground md:min-h-0"
             >
               {item.label}
             </Link>
           ))}
-          <Link href="/privacy" className="rounded-sm text-foreground-muted hover:text-foreground">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-sm text-foreground-muted hover:text-foreground md:min-h-0">
             Privacy notice
           </Link>
         </nav>

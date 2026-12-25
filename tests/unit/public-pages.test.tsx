@@ -9,7 +9,7 @@ vi.mock("@/services/employer-openings", () => ({
 }));
 
 import HomePage from "@/app/(marketing)/page";
-import OpportunitiesPage from "@/app/(marketing)/opportunities/page";
+import OpportunitiesPage from "@/app/(marketing)/opportunities/(list)/page";
 import TalentPage from "@/app/(marketing)/talent/page";
 import CompaniesPage from "@/app/(marketing)/companies/page";
 import AboutPage from "@/app/(marketing)/about/page";
