@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { OPPORTUNITY_WORK_MODES } from "./opportunities";
 
-export const DISCOVERY_WORK_MODES = ["remote", "hybrid", "onsite"] as const;
+export const DISCOVERY_WORK_MODES = OPPORTUNITY_WORK_MODES;
 export const DISCOVERY_VERIFICATION_STATUSES = [
   "unverified",
   "link_checked",

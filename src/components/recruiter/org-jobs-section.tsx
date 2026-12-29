@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -236,6 +237,12 @@ export function OrgJobsSection({
                   {OPPORTUNITY_KIND_LABELS[job.kind]} · {WORK_MODE_LABELS[job.work_mode]} · Status:{" "}
                   {job.status}
                 </p>
+                <Link
+                  href={`/recruiter/orgs/${organizationId}/jobs/${job.id}/pipeline`}
+                  className="mt-1 inline-block text-xs font-medium text-accent underline underline-offset-2"
+                >
+                  View pipeline
+                </Link>
               </div>
               {canManage && (
                 <div className="flex flex-wrap gap-2">

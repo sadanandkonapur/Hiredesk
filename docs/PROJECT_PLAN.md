@@ -10,11 +10,11 @@ Roadmap index. Each phase has its own document with scope, tasks, and done crite
 | 3 | Individual workspace | [PHASE_03_INDIVIDUAL_WORKSPACE.md](PHASE_03_INDIVIDUAL_WORKSPACE.md) | 3.1–3.7 implemented, untested (blocked on Supabase) |
 | 4 | Opportunity Radar | [PHASE_04_OPPORTUNITY_RADAR.md](PHASE_04_OPPORTUNITY_RADAR.md) | Implemented, untested (blocked on Supabase) |
 | 5 | AI Career Twin | [PHASE_05_AI_CAREER_TWIN.md](PHASE_05_AI_CAREER_TWIN.md) | Implemented, untested (blocked on Supabase and `LLM_API_KEY`) |
-| 6 | Recruiter workspace | [PHASE_06_RECRUITER_WORKSPACE.md](PHASE_06_RECRUITER_WORKSPACE.md) | Not started |
-| 7 | AI talent discovery | [PHASE_07_AI_TALENT_DISCOVERY.md](PHASE_07_AI_TALENT_DISCOVERY.md) | Not started |
-| 8 | Community and collaboration | [PHASE_08_COMMUNITY_COLLABORATION.md](PHASE_08_COMMUNITY_COLLABORATION.md) | Not started |
-| 9 | Analytics and automation | [PHASE_09_ANALYTICS_AUTOMATION.md](PHASE_09_ANALYTICS_AUTOMATION.md) | Not started |
-| 10 | Testing and production launch | [PHASE_10_PRODUCTION_LAUNCH.md](PHASE_10_PRODUCTION_LAUNCH.md) | Not started |
+| 6 | Recruiter workspace | [PHASE_06_RECRUITER_WORKSPACE.md](PHASE_06_RECRUITER_WORKSPACE.md) | Implemented, untested (see FEATURES.md) |
+| 7 | AI talent discovery | [PHASE_07_AI_TALENT_DISCOVERY.md](PHASE_07_AI_TALENT_DISCOVERY.md) | In progress |
+| 8 | Community and collaboration | [PHASE_08_COMMUNITY_COLLABORATION.md](PHASE_08_COMMUNITY_COLLABORATION.md) | In progress |
+| 9 | Analytics and automation | [PHASE_09_ANALYTICS_AUTOMATION.md](PHASE_09_ANALYTICS_AUTOMATION.md) | In progress |
+| 10 | Testing and production launch | [PHASE_10_PRODUCTION_LAUNCH.md](PHASE_10_PRODUCTION_LAUNCH.md) | In progress |
 
 ## Ordering logic
 

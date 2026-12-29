@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { WORK_MODE_LABELS, type OpportunityWorkMode } from "@/lib/validations/opportunities";
 import {
   candidateDiscoveryQuerySchema,
   DISCOVERY_VERIFICATION_STATUSES,
@@ -79,7 +80,7 @@ export default async function CandidateDiscoveryPage({
           <option value="">Any work mode</option>
           {DISCOVERY_WORK_MODES.map((m) => (
             <option key={m} value={m}>
-              {m}
+              {WORK_MODE_LABELS[m]}
             </option>
           ))}
         </select>
@@ -124,7 +125,13 @@ export default async function CandidateDiscoveryPage({
               </p>
               {c.headline && <p className="mt-1 text-sm text-foreground-muted">{c.headline}</p>}
               <p className="mt-2 text-xs text-foreground-muted">
-                {[c.location, c.work_mode].filter(Boolean).join(" · ") || "Location not specified"} ·{" "}
+                {[
+                  c.location,
+                  c.work_mode
+                    ?.split(",")
+                    .map((m) => WORK_MODE_LABELS[m as OpportunityWorkMode] ?? m)
+                    .join(", "),
+                ].filter(Boolean).join(" · ") || "Location not specified"} ·{" "}
                 {c.verified_evidence_count} checked/verified evidence item
                 {c.verified_evidence_count === 1 ? "" : "s"}
               </p>
@@ -142,7 +149,7 @@ export default async function CandidateDiscoveryPage({
               )}
               {c.has_public_portfolio && c.public_handle && (
                 <Link
-                  href={`/u/${c.public_handle}`}
+                  href={`/p/${c.public_handle}`}
                   className="mt-3 inline-block text-xs font-medium text-accent underline underline-offset-2"
                 >
                   View public portfolio

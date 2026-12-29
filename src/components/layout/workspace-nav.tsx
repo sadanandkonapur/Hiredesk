@@ -9,6 +9,8 @@ export type WorkspaceNavItem = { label: string; href: string };
 function isActivePath(pathname: string, href: string): boolean {
   if (pathname === href) return true;
   if (href === "/dashboard") return false;
+  // Candidate search has its own link, so Overview covers only the organization pages.
+  if (href === "/recruiter") return pathname.startsWith("/recruiter/orgs/");
   return pathname.startsWith(`${href}/`);
 }
 

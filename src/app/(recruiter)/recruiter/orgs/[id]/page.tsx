@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { OrgApplicationsSection } from "@/components/recruiter/org-applications-section";
 import { OrgJobsSection } from "@/components/recruiter/org-jobs-section";
 import { OrgTeamSection } from "@/components/recruiter/org-team-section";
+import { buttonVariants } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { entryIdSchema } from "@/lib/validations/profile";
@@ -58,6 +59,14 @@ export default async function OrganizationTeamPage({
       <PageHeader
         title={current.organization.name}
         description="Manage company profile details, team member roles, invitations, jobs, and applications."
+        action={
+          <Link
+            href={`/recruiter/orgs/${current.organization_id}/analytics`}
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            View analytics
+          </Link>
+        }
       />
       <OrgApplicationsSection
         organizationId={current.organization_id}

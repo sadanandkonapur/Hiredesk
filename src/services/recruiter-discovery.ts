@@ -55,9 +55,10 @@ export async function searchDiscoverableCandidates(
   });
 
   if (error) {
+    console.error(JSON.stringify({ event: "recruiter_discovery.search_failed", code: error.code ?? "unknown" }));
     return {
       ok: false,
-      message: "Candidate discovery requires an active organization membership.",
+      message: "Candidate search could not be completed. Check that you belong to an organization, then try again.",
     };
   }
 

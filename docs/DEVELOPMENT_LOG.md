@@ -4,6 +4,27 @@ Newest entries at the top. Each entry records what changed, why, the checks run,
 
 ---
 
+## 2026-12-29 — Recruiter workspace fixes and feature status
+
+**Summary**
+- The pipeline, bulk status updates, candidate matching and interview scheduling read `applications.user_id`, which does not exist. They now read `applicant_id`.
+- Bulk status and interview notifications used wrong column names and a recruiter session that RLS refuses. They now use the service client, after the organization role check. Interview notifications include the time and the location or link.
+- Candidate matching reads applicant names, skills and evidence with the service client, only for applications the recruiter's own session returned. Custom skills count.
+- Migration `20261229100000_fix_candidate_discovery.sql` replaces the candidate search function, which used column names that do not exist. The work mode filter now uses `on_site`, and search results link to `/p/<handle>`.
+- Added links to candidate search, organization analytics and each job's pipeline, which no page linked to.
+- `FEATURES.md` and `PROJECT_PLAN.md` now match the code.
+
+**Checks**
+- `tsc --noEmit`, `eslint .` and `next build`: passed
+- `vitest run` (two shards): 390 passed, 8 of them new
+
+**Known issues and limitations**
+- The new migration has not been run against a database. Candidate search fails until it is applied.
+- The signed-in recruiter pages were not checked in a browser.
+- Matching shows no breakdown, because recruiters have no screen to enter job requirements. The page is not linked for that reason.
+
+---
+
 ## 2026-12-25 — Libre Franklin and a shorter hero
 
 **Summary**

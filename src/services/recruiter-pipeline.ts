@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import type { ApplicationStatus } from "@/lib/validations/opportunities";
 import type { OrgRole } from "@/lib/validations/organizations";
 import { canManageOrgJobs } from "@/lib/validations/recruiter-jobs";
@@ -19,7 +20,7 @@ export interface RecruiterNoteRow {
 
 export interface JobPipelineApplicationRow {
   id: string;
-  user_id: string | null;
+  applicant_id: string | null;
   status: ApplicationStatus;
   submitted_at: string;
   updated_at: string;
@@ -50,7 +51,7 @@ export async function loadJobPipeline(
 
   const { data: apps, error: appsErr } = await supabase
     .from("applications")
-    .select("id, user_id, status, submitted_at, updated_at")
+    .select("id, applicant_id, status, submitted_at, updated_at")
     .eq("opportunity_id", jobId)
     .order("updated_at", { ascending: false });
 
@@ -64,7 +65,7 @@ export async function loadJobPipeline(
     },
     applications: (apps ?? []).map((a) => ({
       id: a.id as string,
-      user_id: (a.user_id as string | null) ?? null,
+      applicant_id: (a.applicant_id as string | null) ?? null,
       status: a.status as ApplicationStatus,
       submitted_at: a.submitted_at as string,
       updated_at: a.updated_at as string,
@@ -166,7 +167,7 @@ export async function bulkUpdateApplicationStatus(
 
   const { data: apps, error: fetchErr } = await supabase
     .from("applications")
-    .select("id, user_id, status, opportunities!inner(title, organization_id)")
+    .select("id, applicant_id, status, opportunities!inner(title, organization_id)")
     .in("id", input.applicationIds);
 
   if (fetchErr || !apps) {
@@ -205,23 +206,24 @@ export async function bulkUpdateApplicationStatus(
   );
 
   const notifications = eligible
-    .filter((a) => Boolean(a.user_id))
+    .filter((a) => Boolean(a.applicant_id))
     .map((a) => {
       const oppRaw = a.opportunities as
         | { title: string; organization_id: string | null }
         | { title: string; organization_id: string | null }[];
       const opp = Array.isArray(oppRaw) ? oppRaw[0] : oppRaw;
       return {
-        user_id: a.user_id as string,
-        kind: "application_status_updated",
-        title: `Application updated: ${opp?.title ?? "Opportunity"}`,
-        body: `Your application status changed to ${input.status}.`,
+        recipient_id: a.applicant_id as string,
+        type: "application_status_changed",
+        title: "Application status updated",
+        body: `Your application for ${opp?.title ?? "a role"} is now ${input.status.replace("_", " ")}.`,
         link: "/applications",
       };
     });
 
   if (notifications.length > 0) {
-    await supabase.from("notifications").insert(notifications);
+    // Applicants own their notifications, so a recruiter session cannot insert them.
+    await createAdminSupabaseClient().from("notifications").insert(notifications);
   }
 
   await recordAuditEvent({

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import type { EvidenceVerificationStatus } from "@/lib/validations/evidence";
 import {
   evaluateDeterministicMatch,
@@ -53,22 +54,30 @@ export async function loadJobTalentComparison(
 
   const { data: apps } = await supabase
     .from("applications")
-    .select("id, user_id")
+    .select("id, applicant_id")
     .eq("opportunity_id", jobId)
     .neq("status", "withdrawn")
+    .order("submitted_at", { ascending: true })
     .limit(4);
 
   const explanationConfigured = Boolean(process.env.LLM_API_KEY?.trim());
   const candidates: CandidateComparisonItem[] = [];
+  if (!apps || apps.length === 0) {
+    return { job: { id: job.id as string, title: job.title as string }, requirements, candidates, explanationConfigured };
+  }
 
-  for (const app of apps ?? []) {
-    const userId = app.user_id as string | null;
+  // Profile data is owner-only under RLS. The applications above were read with the
+  // recruiter's own session, so only applicants they may review are looked up here.
+  const admin = createAdminSupabaseClient();
+
+  for (const app of apps) {
+    const userId = app.applicant_id as string | null;
     if (!userId) continue;
 
     const [{ data: profile }, { data: skillRows }, { data: evidenceRows }] = await Promise.all([
-      supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
-      supabase.from("candidate_skills").select("skills(name)").eq("user_id", userId),
-      supabase
+      admin.from("profiles").select("full_name").eq("id", userId).maybeSingle(),
+      admin.from("candidate_skills").select("custom_name, skills(name)").eq("user_id", userId),
+      admin
         .from("evidence")
         .select("id, title, verification_status")
         .eq("user_id", userId),
@@ -77,7 +86,7 @@ export async function loadJobTalentComparison(
     const skills = (skillRows ?? [])
       .map((r) => {
         const s = r.skills as { name?: string } | { name?: string }[] | null;
-        return Array.isArray(s) ? s[0]?.name : s?.name;
+        return (Array.isArray(s) ? s[0]?.name : s?.name) ?? (r.custom_name as string | null);
       })
       .filter((n): n is string => Boolean(n));
 

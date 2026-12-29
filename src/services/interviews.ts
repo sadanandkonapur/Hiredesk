@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
+  formatInterviewTime,
   hasTimeOverlap,
   type AddInterviewFeedbackInput,
   type InterviewFormat,
@@ -100,7 +102,7 @@ export async function scheduleInterview(
 
   const { data: app } = await supabase
     .from("applications")
-    .select("id, user_id, opportunities!inner(title, organization_id)")
+    .select("id, applicant_id, opportunities!inner(title, organization_id)")
     .eq("id", input.applicationId)
     .maybeSingle();
 
@@ -132,12 +134,19 @@ export async function scheduleInterview(
     return { ok: false, message: "Could not schedule interview." };
   }
 
-  if (app.user_id) {
-    await supabase.from("notifications").insert({
-      user_id: app.user_id as string,
-      kind: "interview_scheduled",
-      title: `Interview scheduled: ${opp.title}`,
-      body: `Format: ${input.format}. Check your applications page for time and link.`,
+  if (app.applicant_id) {
+    const summary = `${opp.title}: ${formatInterviewTime(input.scheduledAtUtc)} IST, ${input.durationMinutes} minutes, ${input.format}.`;
+    const withPlace = `${summary} Location or link: ${input.locationOrLink}`;
+    // Applicants own their notifications, so a recruiter session cannot insert them.
+    await createAdminSupabaseClient().from("notifications").insert({
+      recipient_id: app.applicant_id as string,
+      type: "interview_scheduled",
+      title: "Interview scheduled",
+      // The column holds 500 characters. Never cut a meeting link in half.
+      body:
+        withPlace.length <= 500
+          ? withPlace
+          : `${summary} Contact the recruiter for the location or link.`,
       link: "/applications",
     });
   }

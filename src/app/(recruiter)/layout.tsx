@@ -27,7 +27,10 @@ export default async function RecruiterLayout({ children }: { children: ReactNod
   }
 
   return (
-    <WorkspaceShell areaLabel="Recruiter workspace" nav={[{ label: "Overview", href: "/recruiter" }]}>
+    <WorkspaceShell areaLabel="Recruiter workspace" nav={[
+        { label: "Overview", href: "/recruiter" },
+        { label: "Find candidates", href: "/recruiter/discovery" },
+      ]}>
       {children}
     </WorkspaceShell>
   );
