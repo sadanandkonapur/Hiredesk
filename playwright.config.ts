@@ -21,13 +21,17 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+      use: {
+        ...devices["Desktop Chrome"],
+        channel: process.env.E2E_BROWSER_CHANNEL || undefined,
+        viewport: { width: 1280, height: 800 },
+      },
     },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: "npm run dev",
+        command: process.env.E2E_PRODUCTION_BUILD === "1" ? "npm run start" : "npm run dev",
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

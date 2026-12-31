@@ -9,20 +9,20 @@
 
 :root {
   /* Palette from the Deep Forest / Golden Hour / Terracotta Clay / Warm Sand reference. */
-  --background: #f2e6d6;
+  --background: #faf8f1;
   --foreground: #0f3d3a;
-  --surface-muted: #e9dcc9;
-  --surface-raised: #fff9f1;
+  --surface-muted: #eeeee4;
+  --surface-raised: #ffffff;
   --foreground-muted: #3d524e;
   --border: #d9cbb6;
   /* Outline of interactive controls. Needs 3:1 against its background (WCAG 1.4.11). */
   --border-control: #3d524e;
   --brand-navy: #0f3d3a;
-  --brand-navy-foreground: #f2e6d6;
+  --brand-navy-foreground: #faf8f1;
   --accent: #0f3d3a;
   --accent-hover: #0c332f;
-  --accent-foreground: #f2e6d6;
-  --accent-subtle: #e9dcc9;
+  --accent-foreground: #faf8f1;
+  --accent-subtle: #eeeee4;
   --gold: #f4b13b;
   --gold-hover: #e8a832;
   --gold-foreground: #0f3d3a;

@@ -50,6 +50,14 @@ describe("public pages", () => {
     ).toBeInTheDocument();
   });
 
+  it("searches all roles from the homepage", () => {
+    render(<HomePage />);
+    const form = screen.getByRole("search");
+    expect(form).toHaveAttribute("action", "/opportunities");
+    expect(form).toHaveFormValues({ roles: "all", q: "" });
+    expect(screen.getByRole("searchbox", { name: "Search open roles" })).toHaveAttribute("name", "q");
+  });
+
   it("home page has no statistics or testimonials", () => {
     const { container } = render(<HomePage />);
     expect(container.textContent ?? "").not.toMatch(/\d[\d,]*\+?\s*(users|companies|jobs|hires|candidates)/i);

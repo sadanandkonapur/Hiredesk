@@ -9,7 +9,7 @@ import { redirectKeepingSession, updateSession } from "@/lib/supabase/proxy";
  * the session on the server, because a matcher can be bypassed by a route change.
  */
 
-const PROTECTED_PATH = /^\/(dashboard|recruiter|admin|onboarding)(\/|$)/;
+const PROTECTED_PATH = /^\/(dashboard|recruiter|admin|onboarding|applications|career-twin|community|evidence|notifications|portfolio|profile|resumes|settings|skills)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
   const { response, signedIn } = await updateSession(request);
@@ -29,6 +29,16 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
+    "/applications/:path*",
+    "/career-twin/:path*",
+    "/community/:path*",
+    "/evidence/:path*",
+    "/notifications/:path*",
+    "/portfolio/:path*",
+    "/profile/:path*",
+    "/resumes/:path*",
+    "/settings/:path*",
+    "/skills/:path*",
     "/recruiter/:path*",
     "/admin/:path*",
     "/onboarding",

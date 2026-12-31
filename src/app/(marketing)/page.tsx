@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, Radar, ShieldCheck } from "lucide-react";
+import { Search, BadgeCheck, Radar, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroIllustration } from "@/components/marketing/hero-illustration";
@@ -6,7 +6,7 @@ import { HeroScene } from "@/components/marketing/hero-scene";
 import { ProductTour } from "@/components/marketing/product-tour";
 import { RollingLabel } from "@/components/marketing/rolling-label";
 import { buttonVariants } from "@/components/ui/button";
-import { authNav } from "@/config/site";
+import Form from "next/form";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -16,13 +16,13 @@ export const metadata: Metadata = {
 const pillars = [
   {
     icon: BadgeCheck,
-    title: "Your profile, in your words",
+    title: "Build your profile",
     text: "Build a profile from your education, experience and skills. Anything an AI tool suggests waits for your approval before it is saved.",
   },
   {
     icon: ShieldCheck,
-    title: "Evidence labeled honestly",
-    text: "Projects, repositories and certificates are shown as your claim, a checked link, or a verified record. Nothing is marked verified unless it was checked.",
+    title: "Show your work",
+    text: "Link your projects and certificates. Employers can see which links have been checked and which records have been verified.",
   },
   {
     icon: Radar,
@@ -49,69 +49,49 @@ export default function HomePage() {
     <div className="flex flex-col gap-12 sm:gap-24">
       <section
         aria-labelledby="hero-heading"
-        className={cn("relative isolate -mt-8 pt-8 pb-24 sm:-mt-12 sm:pt-16 sm:pb-40", fullBleed)}
+        className={cn("relative isolate -mt-8 sm:-mt-12", fullBleed)}
       >
-        <HeroScene />
-        <div
-          className={cn(
-            container,
-            "grid items-center gap-8 lg:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,29rem)]",
-          )}
-        >
-          <div>
-            <h1
-              id="hero-heading"
-              className="text-4xl leading-[1.05] font-semibold tracking-tight text-foreground sm:text-6xl xl:text-[4.25rem]"
-            >
-              Discover opportunities. Prove your skills.
+        <div className={cn(container, "py-10 sm:py-14 lg:py-24")}>
+          <div className="max-w-xl lg:w-1/2">
+            <h1 id="hero-heading" className="text-[clamp(2.25rem,9vw,4.6rem)] leading-[1.01] font-semibold tracking-[-0.055em] lg:text-[clamp(3.7rem,5.6vw,4.6rem)]">
+              Discover opportunities.{" "}
+              <em className="block font-serif font-normal tracking-[-0.045em]">Prove your skills.</em>
             </h1>
-            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
-              <Link
-                href={authNav.getStarted.href}
-                className={cn(buttonVariants({ variant: "primary" }), largeButton)}
-              >
-                <RollingLabel>{authNav.getStarted.label}</RollingLabel>
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              <Link href="/opportunities" className={cn(buttonVariants({ variant: "secondary" }), largeButton)}>
-                <RollingLabel>Browse opportunities</RollingLabel>
-              </Link>
-            </div>
-            <nav aria-label="Opportunity shortcuts" className="mt-4 flex flex-wrap gap-x-5">
-              {shortcuts.map((shortcut) => (
-                <Link
-                  key={shortcut.href}
-                  href={shortcut.href}
-                  className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
-                >
-                  {shortcut.label}
+            <p className="mt-6 max-w-md text-base leading-relaxed text-foreground-muted sm:text-lg">
+              Find jobs and internships, then show employers what you can do with projects, code and certificates.
+            </p>
+            <Form action="/opportunities" role="search" className="mt-7 flex max-w-lg items-center gap-2 rounded-full border border-border bg-surface-raised p-1.5 pl-4 shadow-lg shadow-brand-navy/5 focus-within:ring-2 focus-within:ring-accent">
+              <input type="hidden" name="roles" value="all" />
+              <Search className="size-5 shrink-0 text-foreground-muted" aria-hidden="true" />
+              <input name="q" type="search" aria-label="Search open roles" placeholder="Role or company" className="min-w-0 flex-1 text-base" />
+              <button type="submit" className={cn(buttonVariants(), "min-h-11 px-4 md:min-h-12 sm:px-7")}>Search</button>
+            </Form>
+            <nav aria-label="Opportunity shortcuts" className="mt-3 flex flex-wrap gap-x-3 text-xs font-medium sm:gap-x-6 sm:text-sm">
+              {shortcuts.map(({ href, label }) => (
+                <Link key={href} href={href} className="inline-flex min-h-11 items-center underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
+                  {label}
                 </Link>
               ))}
             </nav>
           </div>
-          <ProductTour />
         </div>
+        <HeroScene />
       </section>
 
-      <section aria-labelledby="pillars-heading">
-        <h2
-          id="pillars-heading"
-          className="max-w-xl text-3xl leading-tight font-semibold tracking-tight text-foreground sm:text-4xl"
-        >
-          What HireDesk is built around
-        </h2>
-        <div className="mt-8 grid gap-8 border-t border-border-control pt-8 md:grid-cols-3">
-          {pillars.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <article key={pillar.title}>
-                <Icon className="size-7 text-accent" strokeWidth={1.5} aria-hidden="true" />
-                <h3 className="mt-4 text-xl leading-7 font-semibold text-foreground">{pillar.title}</h3>
-                <p className="mt-2 text-foreground-muted">{pillar.text}</p>
-              </article>
-            );
-          })}
+      <section aria-labelledby="pillars-heading" className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <h2 id="pillars-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">How HireDesk works</h2>
+          {pillars.map(({ icon: Icon, title, text }) => (
+            <article key={title} className="mt-7 flex gap-4">
+              <Icon className="size-11 shrink-0 rounded-md bg-surface-muted p-2.5" aria-hidden="true" />
+              <div>
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="mt-1 leading-relaxed text-foreground-muted">{text}</p>
+              </div>
+            </article>
+          ))}
         </div>
+        <ProductTour />
       </section>
 
       {/* content-visibility pauses the illustration while this section is off screen. */}

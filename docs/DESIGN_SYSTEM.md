@@ -16,9 +16,9 @@ Inspiration: Linear, Stripe, Notion, Vercel, enterprise SaaS. No copied branding
 
 | Token | Purpose | Proposed value | Contrast notes |
 | --- | --- | --- | --- |
-| `--background` | Page background | `#F2E6D6` (Warm Sand) | Base |
-| `--surface-muted` | Section backgrounds | `#E9DCC9` | Soft sand |
-| `--surface-raised` | Cards | `#FFF9F1` with border | |
+| `--background` | Page background | `#faf8f1` (Warm Sand) | Base |
+| `--surface-muted` | Section backgrounds | `#eeeee4` | Soft sand |
+| `--surface-raised` | Cards | `#ffffff` with border | |
 | `--border` | Subtle borders and dividers | `#D9CBB6` | Decorative only |
 | `--border-control` | Outline of interactive controls (secondary buttons, inputs) | `#3D524E` | Required 3:1 (WCAG 1.4.11) |
 | `--foreground` | Body text | `#0F3D3A` (Deep Forest) | ≥ 4.5:1 on background |

@@ -16,7 +16,7 @@ export function PublicFooter() {
           <p className="mt-2 text-sm text-foreground-muted">{siteConfig.tagline}</p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-sm md:gap-y-2">
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 items-center text-sm md:gap-y-2">
           {publicNav.map((item) => (
             <Link
               key={item.href}
@@ -33,7 +33,7 @@ export function PublicFooter() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-foreground-muted sm:px-6 lg:px-8">
-          © {year} {siteConfig.name}. Launch legal pages are added before public launch.
+          © {year} {siteConfig.name}.
         </p>
       </div>
     </footer>

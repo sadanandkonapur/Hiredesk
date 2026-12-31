@@ -2,6 +2,7 @@ import "@fontsource-variable/libre-franklin";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { getSiteUrl } from "@/lib/env/public";
 import { siteConfig } from "@/config/site";
 
 /**
@@ -10,9 +11,8 @@ import { siteConfig } from "@/config/site";
  * strict parser in src/lib/env/public.ts, which still refuses a missing or invalid value.
  */
 function metadataBaseUrl(): URL {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
   try {
-    return new URL(raw);
+    return new URL(getSiteUrl());
   } catch {
     return new URL("http://localhost:3000");
   }
@@ -25,6 +25,13 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  twitter: { card: "summary", title: siteConfig.name, description: siteConfig.description },
 };
 
 export const viewport: Viewport = {

@@ -44,18 +44,18 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-sm text-lg font-semibold tracking-tight text-brand-navy"
+          className="inline-flex items-center gap-2 rounded-sm text-xl font-bold tracking-tight text-brand-navy"
         >
           <BrandLogo />
           {siteConfig.name}
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full bg-surface-raised p-1 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {publicNav.map((item) => {
-            const active = pathname === item.href;
+            const active = pathname === item.href || pathname.startsWith(item.href + "/");
             return (
               <Link
                 key={item.href}
@@ -64,7 +64,7 @@ export function PublicHeader() {
                 className={cn(
                   buttonVariants({ variant: "ghost" }),
                   "min-h-9 px-4",
-                  active && "bg-accent text-accent-foreground hover:bg-accent-hover",
+                  active && "bg-surface-muted font-semibold",
                 )}
               >
                 {item.label}
@@ -73,8 +73,8 @@ export function PublicHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Link href={authNav.login.href} className={buttonVariants({ variant: "ghost" })}>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <Link href={authNav.login.href} className={cn(buttonVariants({ variant: "ghost" }), "hidden lg:inline-flex")}>
             {authNav.login.label}
           </Link>
           <Link

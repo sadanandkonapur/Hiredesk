@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
  * Layout checks that do not need Supabase. They run against the public auth and marketing pages
  * at the three widths required by the phase rules, and at the desktop breakpoint.
  */
-const pages = ["/register", "/login", "/forgot-password", "/privacy"];
+const pages = ["/", "/register", "/login", "/forgot-password", "/privacy", "/about", "/companies", "/talent", "/opportunities"];
 const widths = [375, 768, 1024, 1280];
 
 for (const path of pages) {

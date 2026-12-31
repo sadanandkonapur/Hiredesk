@@ -4,23 +4,14 @@ import { getPublicSupabaseEnv, getSiteUrl, isSecretSupabaseKey } from "./src/lib
 // Catch bad email redirects and missing credentials before a production promotion.
 // Local builds and preview environments can still use their own test settings.
 if (process.env.VERCEL_ENV === "production") {
-  // Report configuration problems without stopping the build. A failed build leaves
-  // the previous deployment in place, and these settings can be corrected in Vercel
-  // and applied by redeploying.
-  const warn = (message: string) => console.warn(`[production configuration] ${message}`);
-  try {
-    getSiteUrl();
-  } catch (error) {
-    warn(error instanceof Error ? error.message : "NEXT_PUBLIC_SITE_URL could not be read.");
-  }
-  try {
-    const { url } = getPublicSupabaseEnv();
-    if (new URL(url).protocol !== "https:") warn("Supabase must use HTTPS.");
-  } catch (error) {
-    warn(error instanceof Error ? error.message : "Supabase configuration is invalid.");
+  getSiteUrl();
+  const { url } = getPublicSupabaseEnv();
+  const project = new URL(url);
+  if (project.protocol !== "https:" || project.origin !== url.replace(/\/$/, "")) {
+    throw new Error("Set NEXT_PUBLIC_SUPABASE_URL to the HTTPS project origin.");
   }
   if (!isSecretSupabaseKey(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "")) {
-    warn("Set a server-only SUPABASE_SERVICE_ROLE_KEY for production.");
+    throw new Error("Set a server-only SUPABASE_SERVICE_ROLE_KEY for production.");
   }
 }
 

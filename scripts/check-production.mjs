@@ -40,7 +40,16 @@ async function main() {
   const visibility = await client.rpc("is_open_opportunity", {
     p_id: "00000000-0000-0000-0000-000000000000",
   }, { get: true });
-  check(!visibility.error && visibility.data === false, "Live opportunities migration installed");
+  if (visibility.error?.code === "PGRST202") {
+    check(false, "Supabase cannot find is_open_opportunity(p_id). Verify 20261221160000_live_opportunities.sql and the PostgREST schema cache.");
+  } else {
+    check(!visibility.error && visibility.data === false, "Live opportunities eligibility check");
+  }
+
+  const portfolio = await client.rpc("get_public_portfolio", {
+    p_handle: "non-existent-handle-999999",
+  });
+  check(!portfolio.error, "Public portfolio lookup responds");
 
   const secret = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!secret || !isSecretSupabaseKey(secret)) {

@@ -1,7 +1,6 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, Building2, Radar, Search, UserRound } from "lucide-react";
-import Form from "next/form";
+import { ArrowRight, BadgeCheck, Building2, Radar, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -127,29 +126,6 @@ export function ProductTour({ className }: { className?: string }) {
           })}
         </div>
 
-        {/* A real search. next/form keeps the page in place while results load, and still works without JavaScript. */}
-        <Form action="/opportunities" role="search" className="border-t border-border p-4 sm:p-5">
-          <input type="hidden" name="roles" value="all" />
-          <label htmlFor={`${baseId}-q`} className="text-sm font-medium text-foreground">
-            Search open roles
-          </label>
-          <div className="mt-2 flex gap-2">
-            <input
-              id={`${baseId}-q`}
-              name="q"
-              type="search"
-              placeholder="Role or company"
-              className="min-h-11 w-full min-w-0 rounded-full border border-border-control bg-surface-raised px-4 text-base text-foreground placeholder:text-foreground-muted"
-            />
-            <button
-              type="submit"
-              className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors hover:bg-accent-hover"
-            >
-              <Search className="size-5" aria-hidden="true" />
-              <span className="sr-only">Search</span>
-            </button>
-          </div>
-        </Form>
       </div>
 
       <div

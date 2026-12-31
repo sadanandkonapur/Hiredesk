@@ -30,11 +30,4 @@ describe("ProductTour", () => {
     await user.keyboard("{Home}");
     expect(screen.getByRole("tab", { name: "Profile" })).toHaveFocus();
   });
-
-  it("sends the search to the opportunities page", () => {
-    render(<ProductTour />);
-    const form = screen.getByRole("search");
-    expect(form).toHaveAttribute("action", "/opportunities");
-    expect(screen.getByRole("searchbox", { name: "Search open roles" })).toHaveAttribute("name", "q");
-  });
 });

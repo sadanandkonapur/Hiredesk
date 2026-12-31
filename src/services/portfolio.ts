@@ -116,13 +116,13 @@ export async function loadPublicPortfolioByHandle(
     const { data, error } = await supabase.rpc("get_public_portfolio", {
       p_handle: normalized,
     });
-    if (error) {
-      logFailure("portfolio.public_rpc_failed", error);
-      return null;
-    }
-    if (!data) return null;
-    return data as PublicPortfolioData;
-  } catch {
-    return null;
+    if (error) throw error;
+    return data as PublicPortfolioData | null;
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error
+      && typeof error.code === "string" && /^[A-Z0-9]{3,12}$/.test(error.code)
+      ? error.code : "unknown";
+    logFailure("portfolio.public_rpc_failed", { code });
+    throw new Error("Portfolio temporarily unavailable");
   }
 }
